@@ -1,0 +1,41 @@
+# Publishes the download page (docs/) and the web version of the editor (app/ -> /app/) on GitHub Pages:
+#   https://mjdesigns-dev.github.io/oholio-video/      download page
+#   https://mjdesigns-dev.github.io/oholio-video/app/  the editor in a browser (Add to Home Screen on iPhone)
+# Runs whenever app/ or docs/ change on main.
+name: Publish website
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'docs/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Put the download page and the editor together
+        run: |
+          mkdir -p _site/app
+          cp -R docs/. _site/
+          cp -R app/. _site/app/
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5

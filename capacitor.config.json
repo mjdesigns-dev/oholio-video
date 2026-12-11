@@ -1,0 +1,15 @@
+{
+  "appId": "media.mjdesigns.oholio.video",
+  "appName": "Oholio Video",
+  "webDir": "app",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0d0e10",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false,
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "CapacitorHttp": { "enabled": false }
+  }
+}
