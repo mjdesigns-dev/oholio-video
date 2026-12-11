@@ -1,7 +1,7 @@
 {
   "name": "oholio-video",
   "productName": "Oholio Video",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Video editor for churches and creators: trim, captions, auto reframe, motion tracking and editing with Claude.",
   "author": "MJ Designs",
   "homepage": "https://mjdesigns-dev.github.io/oholio-video/",
@@ -31,7 +31,7 @@
   "build": {
     "appId": "media.mjdesigns.oholio.video",
     "productName": "Oholio Video",
-    "copyright": "Copyright © 2026 MJ Designs",
+    "copyright": "Copyright \u00a9 2026 MJ Designs",
     "files": [
       "main.js",
       "preload.js",
@@ -86,14 +86,15 @@
           ]
         }
       ],
-      "icon": "build/icon-mac.png",
+      "icon": "build/icon.icon",
       "category": "public.app-category.video",
       "artifactName": "Oholio-Video-Mac.${ext}",
       "identity": "-",
       "hardenedRuntime": false,
       "darkModeSupport": true,
       "entitlements": "build/entitlements.mac.plist",
-      "entitlementsInherit": "build/entitlements.mac.plist"
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "minimumSystemVersion": "12.0"
     },
     "dmg": {
       "title": "Oholio Video",

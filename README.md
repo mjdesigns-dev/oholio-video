@@ -9,10 +9,19 @@ Made by [MJ Designs](https://mjdesigns.media).
 
 First-time setup (GitHub Pages, installing, the Claude API key and the iPhone app) is in [SETUP.md](SETUP.md).
 
+## What's new in 1.1.0
+- **Auto captions**: Captions › Generate captions writes captions from what's said, timed to every word
+  (OpenAI speech-to-text with your key). Claude can then cut by what's said, too.
+- **Nine caption styles**: Simple, Boxed, Bold outline, Highlight word, Word box, One word, Word by word,
+  Subtitle bar and Elegant, plus position, size, words at once, highlight colour and all caps.
+- **Settings moved to the dashboard** (the gear in the left menu, or Settings in the phone's bottom row).
+- **Full-size Mac icon**: built from an Icon Composer file (`build/icon.icon`) so macOS Tahoe draws it without a gray tile.
+
 ## How this project is laid out
 - `src/` is the editor's source: `head.html` (page and styles) and the numbered scripts, joined in order.
 - `app/` is what runs everywhere. `app/index.html` is built from `src/` with `node tools/build.mjs`;
   the other files there are the icon, the face finder used by auto reframe, and the GIF and MP3 encoders.
+- `build/icon.icon` is the Mac icon (Icon Composer, built on macOS 26); `build/icon.png` is used on Windows.
 - `main.js` and `preload.js` turn it into the desktop app with Electron: your video files play straight from
   where they are on disk, exports use a normal Save dialog, the Claude API key is stored encrypted, and the app
   updates itself from the Releases page.

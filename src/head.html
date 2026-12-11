@@ -139,6 +139,7 @@ html.on-desktop button,html.on-desktop input,html.on-desktop select,html.on-desk
     <button class="navi on" data-go="home" id="nHome"></button>
     <button class="navi" data-go="projects" id="nProj"></button>
     <button class="navi" data-go="templates" id="nTpl"></button>
+    <button class="navi" data-go="settings" id="nSet"></button>
     <div class="sp"></div>
     <div class="avatar" id="hAvatar">M</div>
     <div class="rlab" id="hName" style="margin:6px 0 14px">You</div>
@@ -157,7 +158,7 @@ html.on-desktop button,html.on-desktop input,html.on-desktop select,html.on-desk
     <button data-go="projects" id="tProj"></button>
     <button class="create" id="tCreate" aria-label="Create"></button>
     <button data-go="templates" id="tTpl"></button>
-    <button id="tTheme"></button>
+    <button data-go="settings" id="tSet"></button>
   </nav>
 </div>
 
@@ -255,6 +256,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border:0;border-radiu
 .sw button.on{box-shadow:0 0 0 2px var(--panel2),0 0 0 4px var(--accent)}
 .hint{font-size:13px;color:var(--ink3);line-height:1.45}
 .hint b{color:var(--ink2)}
+.hint a{color:var(--accent)}
 .tog{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--ink2);min-height:32px}
 .tog input{appearance:none;-webkit-appearance:none;width:40px;height:24px;border-radius:12px;background:var(--panel3);position:relative;cursor:pointer;flex:none;transition:background .15s}
 .tog input::after{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#fff;transition:left .15s}
@@ -262,6 +264,12 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border:0;border-radiu
 .tog input:checked::after{left:19px}
 /* panels content */
 .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.capgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.captile{display:grid;gap:6px;font-size:12px;font-weight:600;color:var(--ink2);text-align:center}
+.captile .cpv{height:62px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(160deg,#3a4350,#1b1f26);border:2px solid transparent;font-size:12.5px;line-height:1.1;padding:4px;overflow:hidden}
+.captile.on .cpv{border-color:var(--accent)}
+.captile.on{color:var(--accent)}
+.setwrap{max-width:660px;display:flex;flex-direction:column;gap:14px}
 .mtile{position:relative;border-radius:12px;overflow:hidden;background:var(--panel2);aspect-ratio:16/10;cursor:pointer;border:1px solid var(--line)}
 .mtile canvas,.mtile img{width:100%;height:100%;object-fit:cover;display:block}
 .mtile .md{position:absolute;right:6px;bottom:6px;font:11px var(--mono);background:rgba(0,0,0,.6);color:#fff;padding:2px 6px;border-radius:6px}

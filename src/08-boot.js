@@ -18,7 +18,7 @@ function wireHome(){
  homeIcons();
  $('#hCreate').onclick=newMenu;$('#tCreate').onclick=newMenu;
  $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
- $('#hTheme').onclick=toggleTheme;$('#tTheme').onclick=toggleTheme;$('#mTheme').onclick=toggleTheme;
+ $('#hTheme').onclick=toggleTheme;$('#mTheme').onclick=toggleTheme;
  $('#hSearch').addEventListener('input',e=>{S.query=e.target.value;renderHome()});
  const hb=$('#homeBody');
  hb.addEventListener('click',e=>{const mo=e.target.closest('[data-pmore]');if(mo){e.stopPropagation();projectMenu(mo.dataset.pmore,mo);return}const op=e.target.closest('[data-open]');if(op){const P=S.projects.find(p=>p.id===op.dataset.open);if(P)openProject(P);return}const f=e.target.closest('[data-fmt]');if(f){createFormat(f.dataset.fmt);return}const t=e.target.closest('[data-tpl]');if(t)createTemplate(t.dataset.tpl)});
@@ -32,7 +32,7 @@ function wireHome(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.P){if(S.playing&&!S.exporting)pause();saveNow()}});
  window.addEventListener('pagehide',()=>{if(S.P)saveNow()});
  document.addEventListener('pointerdown',()=>{if(S.view==='editor')ensureAudio()},{capture:true})}
-function setName(n){n=String(n||'').trim().slice(0,40);if(n)LS.set('ov-name',n);const first=n.split(/\s+/)[0]||'';if(first&&!S.userName)S.userName=first;const av=$('#hAvatar');if(!av.querySelector('img'))av.innerHTML=first?esc(first[0].toUpperCase()):ic('user',20);$('#hName').textContent=first||'You';if(S.view==='home')$('#hWelcome').textContent=first?'Welcome, '+first:'Welcome'}
+function setName(n){n=String(n||'').trim().slice(0,40);if(n)LS.set('ov-name',n);const first=n.split(/\s+/)[0]||'';if(first&&!S.userName)S.userName=first;const av=$('#hAvatar');if(!av.querySelector('img'))av.innerHTML=first?esc(first[0].toUpperCase()):ic('user',20);$('#hName').textContent=first||'You';if(S.view==='home'&&S.homeTab!=='settings')$('#hWelcome').textContent=first?'Welcome, '+first:'Welcome'}
 function showUpdate(u){const b=$('#upd');if(!u)return;
  if(u.state==='available'){b.innerHTML=`<div><b>Oholio Video ${esc(u.version)} is ready</b><small>${u.canInstall?'It installs in a few seconds, then reopens.':u.why==='not-installed'?'Move Oholio Video to your Applications folder first, or download it again.':'Download the new version from the download page.'}</small></div><button class="btn pri" id="updGo">${u.canInstall?'Update now':'Download'}</button><button class="xbtn" id="updX" aria-label="Later">${ic('x',18)}</button>`;b.classList.add('on');$('#updGo').onclick=()=>{if(u.canInstall)DESK.installUpdate();else DESK.openExternal(u.url)};$('#updX').onclick=()=>b.classList.remove('on')}
  else if(u.state==='progress'){const pct=u.total?Math.round(u.got/u.total*100):0;b.innerHTML=`<div><b>${u.phase==='download'?'Downloading update… '+pct+'%':u.phase==='install'?'Installing update…':'Restarting Oholio Video…'}</b><div class="prog" style="margin-top:8px"><i style="width:${u.phase==='download'?pct:100}%"></i></div></div>`;b.classList.add('on')}
@@ -42,7 +42,8 @@ async function boot(){
  if(NATIVE==='ios'){const v=document.querySelector('meta[name=viewport]');if(v)v.content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'}
  GL.init();wireHome();showView('home');renderHome();
  setName(LS.get('ov-name',''));$('#hAvatar').onclick=async()=>{const v=await askText('Your name',LS.get('ov-name',''),'Save');if(v){S.userName='';setName(v)}};
- Secret.get().then(k=>{S.hasKey=!!k;if(S.panel==='ai'||S.panel==='settings')renderPanel()}).catch(()=>{});
+ Secret.get().then(k=>{S.hasKey=!!k;if(S.panel==='ai')renderPanel()}).catch(()=>{});
+ OpenAIKey.get().then(k=>{S.hasOpenAI=!!k;if(S.panel==='captions')renderPanel()}).catch(()=>{});
  if(DESK&&DESK.onUpdate)DESK.onUpdate(showUpdate);
  if(NATIVE!=='web'||!window.claude){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
  FONTS.forEach(f=>loadFont(f));document.fonts&&document.fonts.ready.then(()=>{if(S.view==='editor')requestDraw()});

@@ -15,7 +15,7 @@ function effAdj(c){const f=FILTERS[c.filter]||{},o={};for(const k in ADJ0)o[k]=c
 const needsGL=a=>!!(a.bri||a.con||a.sat||a.hue||a.tmp||a.blur||a.vig||a.fade);
 
 /* ---------- history & saving ---------- */
-function snap(){const P=S.P;return JSON.stringify({name:P.name,w:P.w,h:P.h,fps:P.fps,bg:P.bg,media:P.media,main:P.main,over:P.over,audio:P.audio,fadeIn:P.fadeIn,fadeOut:P.fadeOut,trk:P.trk})}
+function snap(){const P=S.P;return JSON.stringify({name:P.name,w:P.w,h:P.h,fps:P.fps,bg:P.bg,media:P.media,main:P.main,over:P.over,audio:P.audio,fadeIn:P.fadeIn,fadeOut:P.fadeOut,trk:P.trk,caps:P.caps||null})}
 function commit(opts){if(!S.P)return;const s=snap();if(s===S.last){afterChange(opts);return}S.hist.push(S.last);if(S.hist.length>150)S.hist.shift();S.fut=[];S.last=s;afterChange(opts)}
 function restore(s){Object.assign(S.P,JSON.parse(s));S.last=s;if(S.sel&&!findAny(S.sel))S.sel=null;for(const id in S.P.media){const m=S.P.media[id];if(!M.el.has(id)&&M.url.has(id))makeEl(m)}fitStage();afterChange()}
 function undo(){if(S.busy){toast('One moment — finishing the current task');return}if(!S.hist.length)return;S.fut.push(S.last);restore(S.hist.pop());toast('Undone')}
@@ -87,7 +87,25 @@ function drawVisual(g,c,local,W,H,mode){
  return true}
 function wrapLines(g,text,maxW){const out=[];for(const para of String(text).split('\n')){const words=para.split(/\s+/);let line='';for(const w of words){const tst=line?line+' '+w:w;if(g.measureText(tst).width>maxW&&line){out.push(line);line=w}else line=tst}out.push(line)}return out}
 function rr(g,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
-function drawText(g,o,U,W,chars){
+function capWords(o){if(o.words&&o.words.length)return o.words;const ws=String(o.text).split(/\s+/).filter(Boolean);const d=o.dur/Math.max(1,ws.length);return ws.map((w,i)=>[i*d,(i+1)*d,w])}
+function drawCapWords(g,o,U,W,lt){
+ const st=o.st,size=st.size*U,mode=o.capMode;g.font=`${st.italic?'italic ':''}${st.weight} ${size}px "${st.font}", Figtree, sans-serif`;try{g.letterSpacing=((st.ls||0)*U)+'px'}catch(e){}
+ const ws=capWords(o),tok=ws.map(w=>st.upper?String(w[2]).toUpperCase():String(w[2]));let cur=-1;for(let i=0;i<ws.length;i++)if(lt>=ws[i][0]-.02)cur=i;
+ g.textBaseline='middle';const shadow=()=>{if(st.shadow>0){g.shadowColor=`rgba(0,0,0,${st.shadow})`;g.shadowBlur=size*.22;g.shadowOffsetY=size*.05}},noShadow=()=>{g.shadowColor='transparent';g.shadowBlur=0;g.shadowOffsetY=0};
+ const word=(t,x,y,col)=>{if(st.strokeW>0){g.lineJoin='round';g.lineWidth=st.strokeW*size*.12;g.strokeStyle=st.stroke;g.strokeText(t,x,y)}g.fillStyle=col;g.fillText(t,x,y)};
+ if(mode==='word'){const i=Math.max(0,cur),t=tok[i]||'';const age=cur>=0?lt-ws[cur][0]:0;const sc=Math.min(1,.7+age*3);g.save();g.scale(sc,sc);g.textAlign='center';shadow();word(t,0,0,st.hl||st.color);g.restore();const w=g.measureText(t).width;return[w,size*1.1]}
+ const sp=g.measureText(' ').width,maxW=(st.width||.86)*W,lines=[];let ln={ws:[],w:0};
+ tok.forEach((t,i)=>{const tw=g.measureText(t).width;if(ln.ws.length&&ln.w+sp+tw>maxW){lines.push(ln);ln={ws:[],w:0}}ln.w+=(ln.ws.length?sp:0)+tw;ln.ws.push({i,tw})});if(ln.ws.length)lines.push(ln);
+ const lh=size*(st.lh||1.12),th=lh*Math.max(1,lines.length),bw=Math.max(size*.4,...lines.map(l=>l.w)),pad=(st.pad||0)*size;
+ if(st.bgOp>0){g.save();g.globalAlpha*=st.bgOp;g.fillStyle=st.bg;rr(g,-bw/2-pad,-th/2-pad*.55,bw+pad*2,th+pad*1.1,(st.radius||0)*size);g.fill();g.restore()}
+ g.textAlign='left';
+ lines.forEach((l,li)=>{let x=st.align==='left'?-bw/2:st.align==='right'?bw/2-l.w:-l.w/2;const y=-th/2+lh*(li+.55);
+  for(const{i,tw}of l.ws){const vis=mode!=='build'||i<=cur;const on=mode==='karaoke'&&i===cur;
+   if(vis){if(on&&st.hlBox){noShadow();g.fillStyle=st.hl||'#ff6a1f';rr(g,x-size*.14,y-size*.58,tw+size*.28,size*1.12,size*.2);g.fill()}shadow();word(tok[i],x,y,on&&!st.hlBox&&st.hl?st.hl:st.color);noShadow()}
+   x+=tw+sp}});
+ return[bw+pad*2,th+pad*1.1]}
+function drawText(g,o,U,W,chars,lt){
+ if(o.cap&&o.capMode&&o.capMode!=='phrase')return drawCapWords(g,o,U,W,lt);
  const st=o.st,size=st.size*U;g.font=`${st.italic?'italic ':''}${st.weight} ${size}px "${st.font}", Figtree, sans-serif`;
  try{g.letterSpacing=((st.ls||0)*U)+'px'}catch(e){}
  const full=st.upper?String(o.text).toUpperCase():String(o.text);
@@ -114,7 +132,7 @@ function itemFx(o,lt){const ad=o.anim?.d||.35,fx={a:o.op??1,sc:o.s||1,dy:0,chars
 function drawItem(g,o,t,W,H){const lt=t-o.start;if(lt<0||lt>o.dur)return;const fx=(g===ctx&&!S.playing&&S.sel===o.id)?{a:o.op??1,sc:o.s||1,dy:0,chars:1e9}:itemFx(o,lt);const U=Math.min(W,H)/1080;
  let x=o.x,y=o.y;if(o.trk&&o.trk.length){const[dx,dy]=trkAt(o,t);x+=dx;y+=dy}
  g.save();g.globalAlpha=clamp(fx.a,0,1);g.translate(x*W,(y+fx.dy)*H);if(o.r)g.rotate(o.r*Math.PI/180);g.scale(fx.sc,fx.sc);
- let wh=[0,0];if(o.kind==='text')wh=drawText(g,o,U,W,fx.chars);else if(o.kind==='shape')wh=drawShape(g,o,W,H);else if(o.kind==='image')wh=drawImgItem(g,o,W);
+ let wh=[0,0];if(o.kind==='text')wh=drawText(g,o,U,W,fx.chars,(g===ctx&&!S.playing&&S.sel===o.id&&o.capMode&&o.capMode!=='phrase')?Math.max(lt,(capWords(o)[0]||[0,.1])[1]-.01):lt);else if(o.kind==='shape')wh=drawShape(g,o,W,H);else if(o.kind==='image')wh=drawImgItem(g,o,W);
  g.restore();
  if(g===ctx)S.bounds[o.id]={x:x*W,y:(y+fx.dy)*H,w:wh[0]*fx.sc,h:wh[1]*fx.sc,r:o.r||0}}
 function drawFrame(g,W,H,t,mode){

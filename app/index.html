@@ -139,6 +139,7 @@ html.on-desktop button,html.on-desktop input,html.on-desktop select,html.on-desk
     <button class="navi on" data-go="home" id="nHome"></button>
     <button class="navi" data-go="projects" id="nProj"></button>
     <button class="navi" data-go="templates" id="nTpl"></button>
+    <button class="navi" data-go="settings" id="nSet"></button>
     <div class="sp"></div>
     <div class="avatar" id="hAvatar">M</div>
     <div class="rlab" id="hName" style="margin:6px 0 14px">You</div>
@@ -157,7 +158,7 @@ html.on-desktop button,html.on-desktop input,html.on-desktop select,html.on-desk
     <button data-go="projects" id="tProj"></button>
     <button class="create" id="tCreate" aria-label="Create"></button>
     <button data-go="templates" id="tTpl"></button>
-    <button id="tTheme"></button>
+    <button data-go="settings" id="tSet"></button>
   </nav>
 </div>
 
@@ -255,6 +256,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border:0;border-radiu
 .sw button.on{box-shadow:0 0 0 2px var(--panel2),0 0 0 4px var(--accent)}
 .hint{font-size:13px;color:var(--ink3);line-height:1.45}
 .hint b{color:var(--ink2)}
+.hint a{color:var(--accent)}
 .tog{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--ink2);min-height:32px}
 .tog input{appearance:none;-webkit-appearance:none;width:40px;height:24px;border-radius:12px;background:var(--panel3);position:relative;cursor:pointer;flex:none;transition:background .15s}
 .tog input::after{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#fff;transition:left .15s}
@@ -262,6 +264,12 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border:0;border-radiu
 .tog input:checked::after{left:19px}
 /* panels content */
 .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.capgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.captile{display:grid;gap:6px;font-size:12px;font-weight:600;color:var(--ink2);text-align:center}
+.captile .cpv{height:62px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(160deg,#3a4350,#1b1f26);border:2px solid transparent;font-size:12.5px;line-height:1.1;padding:4px;overflow:hidden}
+.captile.on .cpv{border-color:var(--accent)}
+.captile.on{color:var(--accent)}
+.setwrap{max-width:660px;display:flex;flex-direction:column;gap:14px}
 .mtile{position:relative;border-radius:12px;overflow:hidden;background:var(--panel2);aspect-ratio:16/10;cursor:pointer;border:1px solid var(--line)}
 .mtile canvas,.mtile img{width:100%;height:100%;object-fit:cover;display:block}
 .mtile .md{position:absolute;right:6px;bottom:6px;font:11px var(--mono);background:rgba(0,0,0,.6);color:#fff;padding:2px 6px;border-radius:6px}
@@ -498,7 +506,7 @@ const backOut=p=>{const c=1.70158;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,
 function once(el,ev,ms){return new Promise(res=>{let t;const f=()=>{el.removeEventListener(ev,f);clearTimeout(t);res(true)};el.addEventListener(ev,f);t=setTimeout(()=>{el.removeEventListener(ev,f);res(false)},ms||5000)})}
 
 /* ---------- where the app is running ---------- */
-const APP_VERSION='1.0.0';
+const APP_VERSION='1.1.0';
 const DESK=window.oholioDesktop||null;
 const CAP=(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())?window.Capacitor:null;
 const NATIVE=DESK?'desktop':CAP?'ios':'web';
@@ -616,6 +624,19 @@ const TEXT_PRESETS={
  bold:{label:'Big bold',text:'Big bold',y:.45,st:{font:'Anton',size:170,weight:400,upper:true,lh:1,ls:1},anim:{in:'zoom',out:'fade',d:.35},dur:2.5},
  handwritten:{label:'Handwritten',text:'Thank you!',y:.5,st:{font:'Caveat',size:130,weight:700},anim:{in:'type',out:'fade',d:.4},dur:3}
 };
+/* caption looks: mode phrase = whole caption at once, karaoke = spoken word lights up, word = one word at a time, build = words appear as they're said */
+const CAP_STYLES={
+ simple:{label:'Simple',mode:'phrase',words:6,st:{font:'Figtree',size:62,weight:800,color:'#ffffff',shadow:.6}},
+ boxed:{label:'Boxed',mode:'phrase',words:5,anim:'pop',st:{font:'Figtree',size:56,weight:800,color:'#111111',bg:'#ffffff',bgOp:1,shadow:0,pad:.4,radius:.35}},
+ outline:{label:'Bold outline',mode:'phrase',words:4,st:{font:'Montserrat',size:66,weight:900,upper:true,color:'#ffffff',strokeW:3,stroke:'#000000',shadow:.25}},
+ highlight:{label:'Highlight word',mode:'karaoke',words:4,st:{font:'Montserrat',size:64,weight:900,upper:true,color:'#ffffff',strokeW:2.6,stroke:'#000000',shadow:.3,hl:'#ffd23f'}},
+ pill:{label:'Word box',mode:'karaoke',words:4,st:{font:'Figtree',size:60,weight:800,color:'#ffffff',shadow:.45,hl:'#ff6a1f',hlBox:true}},
+ single:{label:'One word',mode:'word',words:3,st:{font:'Anton',size:124,weight:400,upper:true,color:'#ffffff',strokeW:3,stroke:'#000000',shadow:.3,hl:'#ffffff'}},
+ build:{label:'Word by word',mode:'build',words:6,st:{font:'Figtree',size:62,weight:800,color:'#ffffff',shadow:.6}},
+ subtitle:{label:'Subtitle bar',mode:'phrase',words:9,y:.88,st:{font:'Figtree',size:44,weight:600,color:'#ffffff',bg:'#000000',bgOp:.66,shadow:0,pad:.35,radius:.15,width:.9}},
+ elegant:{label:'Elegant',mode:'phrase',words:6,st:{font:'DM Serif Display',size:66,weight:400,color:'#ffffff',shadow:.55}}
+};
+const CAPS0={style:'simple',pos:'bottom',size:100,hl:'',upper:null,words:0};
 const SHAPES={rect:{label:'Rounded box',w:.7,h:.16,color:'#111114',op:.85,radius:.3},circle:{label:'Circle',w:.3,h:.3,color:'#ff6a1f',op:1},line:{label:'Line',w:.5,h:.006,color:'#ffffff',op:1},shade:{label:'Bottom shade',w:1,h:.45,color:'#000000',op:.85,y:.78},tint:{label:'Color tint',w:1,h:1,color:'#ff6a1f',op:.18,y:.5}};
 const FORMATS=[{id:'sermon',name:'Sermon clip',w:1080,h:1920,ic:'phone'},{id:'reel',name:'Reel / Short',w:1080,h:1920,ic:'film'},{id:'yt',name:'YouTube',w:1920,h:1080,ic:'play'},{id:'ann',name:'Announcement',w:1920,h:1080,ic:'monitor'},{id:'sq',name:'Square post',w:1080,h:1080,ic:'square'},{id:'pt',name:'Portrait post',w:1080,h:1350,ic:'image'},{id:'4k',name:'4K video',w:3840,h:2160,ic:'monitor'},{id:'custom',name:'Custom size',w:0,h:0,ic:'sliders'}];
 
@@ -721,7 +742,7 @@ function effAdj(c){const f=FILTERS[c.filter]||{},o={};for(const k in ADJ0)o[k]=c
 const needsGL=a=>!!(a.bri||a.con||a.sat||a.hue||a.tmp||a.blur||a.vig||a.fade);
 
 /* ---------- history & saving ---------- */
-function snap(){const P=S.P;return JSON.stringify({name:P.name,w:P.w,h:P.h,fps:P.fps,bg:P.bg,media:P.media,main:P.main,over:P.over,audio:P.audio,fadeIn:P.fadeIn,fadeOut:P.fadeOut,trk:P.trk})}
+function snap(){const P=S.P;return JSON.stringify({name:P.name,w:P.w,h:P.h,fps:P.fps,bg:P.bg,media:P.media,main:P.main,over:P.over,audio:P.audio,fadeIn:P.fadeIn,fadeOut:P.fadeOut,trk:P.trk,caps:P.caps||null})}
 function commit(opts){if(!S.P)return;const s=snap();if(s===S.last){afterChange(opts);return}S.hist.push(S.last);if(S.hist.length>150)S.hist.shift();S.fut=[];S.last=s;afterChange(opts)}
 function restore(s){Object.assign(S.P,JSON.parse(s));S.last=s;if(S.sel&&!findAny(S.sel))S.sel=null;for(const id in S.P.media){const m=S.P.media[id];if(!M.el.has(id)&&M.url.has(id))makeEl(m)}fitStage();afterChange()}
 function undo(){if(S.busy){toast('One moment — finishing the current task');return}if(!S.hist.length)return;S.fut.push(S.last);restore(S.hist.pop());toast('Undone')}
@@ -793,7 +814,25 @@ function drawVisual(g,c,local,W,H,mode){
  return true}
 function wrapLines(g,text,maxW){const out=[];for(const para of String(text).split('\n')){const words=para.split(/\s+/);let line='';for(const w of words){const tst=line?line+' '+w:w;if(g.measureText(tst).width>maxW&&line){out.push(line);line=w}else line=tst}out.push(line)}return out}
 function rr(g,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
-function drawText(g,o,U,W,chars){
+function capWords(o){if(o.words&&o.words.length)return o.words;const ws=String(o.text).split(/\s+/).filter(Boolean);const d=o.dur/Math.max(1,ws.length);return ws.map((w,i)=>[i*d,(i+1)*d,w])}
+function drawCapWords(g,o,U,W,lt){
+ const st=o.st,size=st.size*U,mode=o.capMode;g.font=`${st.italic?'italic ':''}${st.weight} ${size}px "${st.font}", Figtree, sans-serif`;try{g.letterSpacing=((st.ls||0)*U)+'px'}catch(e){}
+ const ws=capWords(o),tok=ws.map(w=>st.upper?String(w[2]).toUpperCase():String(w[2]));let cur=-1;for(let i=0;i<ws.length;i++)if(lt>=ws[i][0]-.02)cur=i;
+ g.textBaseline='middle';const shadow=()=>{if(st.shadow>0){g.shadowColor=`rgba(0,0,0,${st.shadow})`;g.shadowBlur=size*.22;g.shadowOffsetY=size*.05}},noShadow=()=>{g.shadowColor='transparent';g.shadowBlur=0;g.shadowOffsetY=0};
+ const word=(t,x,y,col)=>{if(st.strokeW>0){g.lineJoin='round';g.lineWidth=st.strokeW*size*.12;g.strokeStyle=st.stroke;g.strokeText(t,x,y)}g.fillStyle=col;g.fillText(t,x,y)};
+ if(mode==='word'){const i=Math.max(0,cur),t=tok[i]||'';const age=cur>=0?lt-ws[cur][0]:0;const sc=Math.min(1,.7+age*3);g.save();g.scale(sc,sc);g.textAlign='center';shadow();word(t,0,0,st.hl||st.color);g.restore();const w=g.measureText(t).width;return[w,size*1.1]}
+ const sp=g.measureText(' ').width,maxW=(st.width||.86)*W,lines=[];let ln={ws:[],w:0};
+ tok.forEach((t,i)=>{const tw=g.measureText(t).width;if(ln.ws.length&&ln.w+sp+tw>maxW){lines.push(ln);ln={ws:[],w:0}}ln.w+=(ln.ws.length?sp:0)+tw;ln.ws.push({i,tw})});if(ln.ws.length)lines.push(ln);
+ const lh=size*(st.lh||1.12),th=lh*Math.max(1,lines.length),bw=Math.max(size*.4,...lines.map(l=>l.w)),pad=(st.pad||0)*size;
+ if(st.bgOp>0){g.save();g.globalAlpha*=st.bgOp;g.fillStyle=st.bg;rr(g,-bw/2-pad,-th/2-pad*.55,bw+pad*2,th+pad*1.1,(st.radius||0)*size);g.fill();g.restore()}
+ g.textAlign='left';
+ lines.forEach((l,li)=>{let x=st.align==='left'?-bw/2:st.align==='right'?bw/2-l.w:-l.w/2;const y=-th/2+lh*(li+.55);
+  for(const{i,tw}of l.ws){const vis=mode!=='build'||i<=cur;const on=mode==='karaoke'&&i===cur;
+   if(vis){if(on&&st.hlBox){noShadow();g.fillStyle=st.hl||'#ff6a1f';rr(g,x-size*.14,y-size*.58,tw+size*.28,size*1.12,size*.2);g.fill()}shadow();word(tok[i],x,y,on&&!st.hlBox&&st.hl?st.hl:st.color);noShadow()}
+   x+=tw+sp}});
+ return[bw+pad*2,th+pad*1.1]}
+function drawText(g,o,U,W,chars,lt){
+ if(o.cap&&o.capMode&&o.capMode!=='phrase')return drawCapWords(g,o,U,W,lt);
  const st=o.st,size=st.size*U;g.font=`${st.italic?'italic ':''}${st.weight} ${size}px "${st.font}", Figtree, sans-serif`;
  try{g.letterSpacing=((st.ls||0)*U)+'px'}catch(e){}
  const full=st.upper?String(o.text).toUpperCase():String(o.text);
@@ -820,7 +859,7 @@ function itemFx(o,lt){const ad=o.anim?.d||.35,fx={a:o.op??1,sc:o.s||1,dy:0,chars
 function drawItem(g,o,t,W,H){const lt=t-o.start;if(lt<0||lt>o.dur)return;const fx=(g===ctx&&!S.playing&&S.sel===o.id)?{a:o.op??1,sc:o.s||1,dy:0,chars:1e9}:itemFx(o,lt);const U=Math.min(W,H)/1080;
  let x=o.x,y=o.y;if(o.trk&&o.trk.length){const[dx,dy]=trkAt(o,t);x+=dx;y+=dy}
  g.save();g.globalAlpha=clamp(fx.a,0,1);g.translate(x*W,(y+fx.dy)*H);if(o.r)g.rotate(o.r*Math.PI/180);g.scale(fx.sc,fx.sc);
- let wh=[0,0];if(o.kind==='text')wh=drawText(g,o,U,W,fx.chars);else if(o.kind==='shape')wh=drawShape(g,o,W,H);else if(o.kind==='image')wh=drawImgItem(g,o,W);
+ let wh=[0,0];if(o.kind==='text')wh=drawText(g,o,U,W,fx.chars,(g===ctx&&!S.playing&&S.sel===o.id&&o.capMode&&o.capMode!=='phrase')?Math.max(lt,(capWords(o)[0]||[0,.1])[1]-.01):lt);else if(o.kind==='shape')wh=drawShape(g,o,W,H);else if(o.kind==='image')wh=drawImgItem(g,o,W);
  g.restore();
  if(g===ctx)S.bounds[o.id]={x:x*W,y:(y+fx.dy)*H,w:wh[0]*fx.sc,h:wh[1]*fx.sc,r:o.r||0}}
 function drawFrame(g,W,H,t,mode){
@@ -889,9 +928,10 @@ const TEMPLATES=[
 function homeIcons(){
  $('#hCreate').innerHTML=ic('plus');$('#tCreate').innerHTML=ic('plus');
  $('#nHome').innerHTML=ic('home')+'Home';$('#nProj').innerHTML=ic('folder')+'Projects';$('#nTpl').innerHTML=ic('grid')+'Templates';
- $('#tHome').innerHTML=ic('home')+'Home';$('#tProj').innerHTML=ic('folder')+'Projects';$('#tTpl').innerHTML=ic('grid')+'Templates';
+ $('#nSet').innerHTML=ic('gear')+'Settings';
+ $('#tHome').innerHTML=ic('home')+'Home';$('#tProj').innerHTML=ic('folder')+'Projects';$('#tTpl').innerHTML=ic('grid')+'Templates';$('#tSet').innerHTML=ic('gear')+'Settings';
  $('#hSearchIc').innerHTML=ic('search',22);themeIcons()}
-function themeIcons(){const d=document.documentElement.getAttribute('data-ov')==='dark';const lab=d?'Light':'Dark',i=ic(d?'sun':'moon');$('#hTheme').innerHTML=i+lab;$('#tTheme').innerHTML=i+lab;$('#mTheme').innerHTML=i;const rt=$('#rTheme');if(rt){rt.innerHTML=i;rt.dataset.tip=lab+' mode'}const mt=$('#mtTheme');if(mt)mt.innerHTML=`<i>${i}</i>${lab}`}
+function themeIcons(){const d=document.documentElement.getAttribute('data-ov')==='dark';const lab=d?'Light':'Dark',i=ic(d?'sun':'moon');$('#hTheme').innerHTML=i+lab;$('#mTheme').innerHTML=i;const rt=$('#rTheme');if(rt){rt.innerHTML=i;rt.dataset.tip=lab+' mode'}const mt=$('#mtTheme');if(mt)mt.innerHTML=`<i>${i}</i>${lab}`}
 function toggleTheme(){const d=document.documentElement.getAttribute('data-ov')==='dark';const n=d?'light':'dark';document.documentElement.setAttribute('data-ov',n);LS.set('ov-theme',n);try{localStorage.setItem('ov-theme',n)}catch(e){}themeIcons();if(S.view==='editor'){renderTL()}}
 function fmtTile(f){const A=f.w&&f.h?f.w/f.h:1,M=f.w?104:96,w=Math.round(M*Math.min(1,A)),h=Math.round(M*Math.min(1,1/A));return`<button class="fmt" data-fmt="${f.id}"><span class="tile"><span class="box" style="width:${w}px;height:${h}px">${ic(f.ic,26)}</span></span><b>${esc(f.name)}</b><small>${f.w?f.w+' × '+f.h:'any size'}</small></button>`}
 function projCard(P){const d=pdurOf(P);return`<div class="pcard" data-open="${esc(P.id)}" tabindex="0"><div class="pthumb">${P.thumb?`<img src="${esc(P.thumb)}" alt="">`:`<span class="ph">${ic('film',40)}</span>`}</div><div class="pmeta"><div><b>${esc(P.name)}</b><small>Edited ${ago(P.updated)} · ${P.w} × ${P.h}${d?' · '+fmtD(d):''}</small></div><button class="more" data-pmore="${esc(P.id)}" aria-label="More">${ic('more')}</button></div></div>`}
@@ -900,8 +940,10 @@ function tplCard(t){const A=t.w/t.h,M=120,w=Math.round(M*Math.min(1,A)*1.15),h=M
 function renderHome(){
  const q=S.query.trim().toLowerCase(),tab=S.homeTab;
  $$('[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===tab&&!b.classList.contains('appicon')));
- $('#hWelcome').textContent=S.userName?`Welcome, ${S.userName}`:'Welcome';
- $('#hSub').textContent=tab==='projects'?'All your videos in one place.':tab==='templates'?'Start from something ready-made.':'What are we making today?';
+ $('#hWelcome').textContent=tab==='settings'?'Settings':S.userName?`Welcome, ${S.userName}`:'Welcome';
+ $('#hSub').textContent=tab==='projects'?'All your videos in one place.':tab==='templates'?'Start from something ready-made.':tab==='settings'?'Your preferences and keys.':'What are we making today?';
+ $('.search').style.display=tab==='settings'?'none':'';
+ if(tab==='settings'){$('#homeBody').innerHTML='<div class="setwrap" id="setPage"></div>';renderSettings($('#setPage'));return}
  const ps=[...S.projects].sort((a,b)=>b.updated-a.updated).filter(p=>!q||p.name.toLowerCase().includes(q));
  const fm=FORMATS.filter(f=>!q||(f.name+' '+f.w+' '+f.h).toLowerCase().includes(q));
  const tp=TEMPLATES.filter(t=>!q||(t.name+' '+t.desc).toLowerCase().includes(q));
@@ -979,7 +1021,7 @@ async function closeProject(silent){
 
 /* ================= Editor ================= */
 const TOOLS=[{id:'media',ic:'film',tip:'Media'},{id:'ai',ic:'sparkles',tip:'Edit with Claude',cls:'ai'},{id:'text',ic:'type',tip:'Text'},{id:'captions',ic:'captions',tip:'Captions'},{id:'audio',ic:'music',tip:'Audio'},{id:'effects',ic:'wand',tip:'Effects & transitions'},{id:'reframe',ic:'crop',tip:'Auto reframe'},{id:'track',ic:'target',tip:'Motion tracking'},{id:'elements',ic:'shapes',tip:'Elements'}];
-const PANEL_TITLES={media:'Media',ai:'Edit with Claude',text:'Text',captions:'Captions',audio:'Audio',effects:'Effects',reframe:'Auto reframe',track:'Motion tracking',elements:'Elements',settings:'Settings',edit:'Edit'};
+const PANEL_TITLES={media:'Media',ai:'Edit with Claude',text:'Text',captions:'Captions',audio:'Audio',effects:'Effects',reframe:'Auto reframe',track:'Motion tracking',elements:'Elements',edit:'Edit'};
 let edBuilt=false;
 function setupCanvas(){const P=S.P;const k=Math.min(1,1280/Math.max(P.w,P.h));cv.width=Math.round(P.w*k/2)*2;cv.height=Math.round(P.h*k/2)*2}
 function buildEditor(){
@@ -1005,11 +1047,11 @@ function buildEditor(){
 }
 function renderRail(){
  const r=$('#erail');
- r.innerHTML=`<img class="appicon" src="icon.png" alt="Oholio Video" id="rHome" title="Back to dashboard"><button class="rb plus" id="rAdd" data-tip="Import media" aria-label="Import media">${ic('plus')}</button>`+TOOLS.map(t=>`<button class="rb ${t.cls||''}${S.panel===t.id?' on':''}" data-tool="${t.id}" data-tip="${t.tip}" aria-label="${t.tip}">${ic(t.ic)}</button>`).join('')+`<div class="sp"></div><button class="rb" id="rTheme" aria-label="Theme"></button><button class="rb${S.panel==='settings'?' on':''}" data-tool="settings" data-tip="Settings" aria-label="Settings">${ic('gear')}</button>`;
+ r.innerHTML=`<img class="appicon" src="icon.png" alt="Oholio Video" id="rHome" title="Back to dashboard"><button class="rb plus" id="rAdd" data-tip="Import media" aria-label="Import media">${ic('plus')}</button>`+TOOLS.map(t=>`<button class="rb ${t.cls||''}${S.panel===t.id?' on':''}" data-tool="${t.id}" data-tip="${t.tip}" aria-label="${t.tip}">${ic(t.ic)}</button>`).join('')+`<div class="sp"></div><button class="rb" id="rTheme" aria-label="Theme"></button>`;
  $('#rHome').onclick=()=>closeProject();$('#rAdd').onclick=()=>pickFiles(f=>importFiles(f));$('#rTheme').onclick=toggleTheme;
  $$('[data-tool]',r).forEach(b=>b.onclick=()=>openPanel(b.dataset.tool));
  const mt=$('#mtools');const selOn=!!S.sel;
- mt.innerHTML=`<button id="mtBack"><i>${ic('home')}</i>Home</button><button id="mtAdd"><i>${ic('plus')}</i>Import</button>`+(selOn?`<button data-tool="edit" class="${S.panel==='edit'?'on':''}"><i>${ic('sliders')}</i>Edit</button>`:'')+TOOLS.map(t=>`<button data-tool="${t.id}" class="${t.cls||''}${S.panel===t.id?' on':''}"><i>${ic(t.ic)}</i>${t.id==='ai'?'Claude':t.tip.split(' ')[0]}</button>`).join('')+`<button id="mtTheme"></button><button data-tool="settings" class="${S.panel==='settings'?'on':''}"><i>${ic('gear')}</i>Settings</button>`;
+ mt.innerHTML=`<button id="mtBack"><i>${ic('home')}</i>Home</button><button id="mtAdd"><i>${ic('plus')}</i>Import</button>`+(selOn?`<button data-tool="edit" class="${S.panel==='edit'?'on':''}"><i>${ic('sliders')}</i>Edit</button>`:'')+TOOLS.map(t=>`<button data-tool="${t.id}" class="${t.cls||''}${S.panel===t.id?' on':''}"><i>${ic(t.ic)}</i>${t.id==='ai'?'Claude':t.tip.split(' ')[0]}</button>`).join('')+`<button id="mtTheme"></button>`;
  $('#mtBack').onclick=()=>closeProject();$('#mtAdd').onclick=()=>pickFiles(f=>importFiles(f));$('#mtTheme').onclick=toggleTheme;
  $$('[data-tool]',mt).forEach(b=>b.onclick=()=>openPanel(b.dataset.tool));
  $('#eBack').style.display=isMob()?'grid':'none';
@@ -1294,36 +1336,21 @@ ai(b){
  <p class="sub-h">One-tap tools</p><div class="tpre">
   <button data-tool1="silence"><b>Remove silences</b><br><span class="hint">Cuts pauses and dead air from the video track</span></button>
   <button data-tool1="scenes"><b>Split at scene changes</b><br><span class="hint">Cuts clips wherever the camera angle changes</span></button>
-  <button data-tool1="enhance"><b>Auto enhance</b><br><span class="hint">Balances brightness, contrast and colour</span></button></div>
+  <button data-tool1="enhance"><b>Auto enhance</b><br><span class="hint">Balances brightness, contrast and colour</span></button>
+  <button data-tool1="captions"><b>Auto captions</b><br><span class="hint">Writes captions from what's said, timed to every word</span></button></div>
  ${progUI('toolProg')}
- <p class="hint">Claude can see your video but can't hear the words. To cut by what's said or get exact captions, import a transcript (.srt) under Captions.</p>`;
+ <p class="hint">Claude sees frames and sound levels but can't hear words on its own. Run <b>Auto captions</b> first and Claude can also cut by what's said.</p>`;
  renderAILog();
  const inp=$('#aiIn',b),go=$('#aiGo',b);
  go.onclick=()=>{if(S.ai.busy){S.ai.ctl&&S.ai.ctl.abort();return}const v=inp.value;inp.value='';aiSend(v)};
  inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go.click()}};
  $$('[data-q]',b).forEach(c=>c.onclick=()=>{inp.value=AI_QUICK[+c.dataset.q][1];inp.focus()});
  $$('[data-tool1]',b).forEach(x=>x.onclick=()=>runTool(x.dataset.tool1));
- const mic=$('#aiMic',b);if(mic)wireMic(mic,inp);const sk=$('#aiSetKey',b);if(sk)sk.onclick=()=>openPanel('settings');
+ const mic=$('#aiMic',b);if(mic)wireMic(mic,inp);const sk=$('#aiSetKey',b);if(sk)sk.onclick=()=>openSettings();
  setAIBusyUI()},
 
 text(b){b.innerHTML=`<p class="hint">Tap a style to add it at the playhead, then type your words in the inspector.</p><div class="tpre">${Object.entries(TEXT_PRESETS).map(([k,p])=>`<button data-tp="${k}" style="font-family:'${p.st.font||'Figtree'}';font-weight:${p.st.weight||700};${p.st.italic?'font-style:italic;':''}${p.st.upper?'text-transform:uppercase;':''}font-size:${clamp((p.st.size||64)/4.2,15,30)}px;${p.st.bgOp?`background:${p.st.bg};color:${p.st.color||'#fff'};`:''}">${esc(p.label)}</button>`).join('')}</div>`;
  $$('[data-tp]',b).forEach(x=>x.onclick=()=>addText(x.dataset.tp))},
-
-captions(b){const P=S.P;const caps=P.over.filter(o=>o.kind==='text'&&o.cap).sort((a,c)=>a.start-c.start);
- b.innerHTML=`<p class="hint">Captions are text clips that show one phrase at a time. Import an .srt or .vtt from YouTube, Descript or another tool, or type them at the playhead.</p>
- <label class="lbl">Style</label>${chipRow('cs',[['caption','Simple centered'],['boxed','Boxed'],['outline','Bold outline'],['lowcap','Small lower']],S.capStyle||'caption')}
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" id="capAdd">${ic('plus',18)} Add at playhead</button><button class="btn" id="capImp">${ic('upload',18)} Import .srt</button></div>
- <button class="btn" id="capPaste">Paste captions or a transcript</button>
- ${caps.length?`<p class="sub-h">${caps.length} caption${caps.length>1?'s':''}</p><div style="display:grid;gap:8px">${caps.slice(0,300).map(o=>`<div class="caprow"><small data-seekc="${o.id}">${fmt(o.start)}</small><input class="inp" data-capid="${o.id}" value="${esc(o.text)}" aria-label="Caption text"><button class="xbtn" data-capdel="${o.id}" aria-label="Delete caption">${ic('x',16)}</button></div>`).join('')}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" id="capCopy">${ic('copy',18)} Copy SRT</button><button class="btn" id="capClear">${ic('trash',18)} Clear all</button></div>`:''}
- <p class="hint">Automatic captions from speech aren't built in yet — paste or import a transcript and Claude can also use it to cut by what's said.</p>`;
- wireChips(b,S,(k,v)=>{S.capStyle=v;if(caps.length){caps.forEach(o=>applyCapStyle(o,v));commit()}});
- $('#capAdd',b).onclick=()=>{const o=newText('caption',S.t);applyCapStyle(o,S.capStyle||'caption');o.text='Caption';S.P.over.push(o);commit();select(o.id);setTimeout(()=>{const i=$(`[data-capid="${o.id}"]`);if(i){i.focus();i.select()}},60)};
- $('#capImp',b).onclick=()=>{const fi=$('#fileOne');fi.accept='.srt,.vtt,.txt,text/plain,text/vtt';fi.value='';fi.onchange=async()=>{const f=fi.files[0];if(f)importCaptions(await f.text())};fi.click()};
- $('#capPaste',b).onclick=()=>{openModal(`<div class="mh"><div><h2>Paste captions</h2><p class="hint">Paste SRT or VTT text, or a transcript with times like “0:12 Hello everyone”.</p></div><button class="xbtn" data-x>${ic('x')}</button></div><textarea class="ta" id="capTa" rows="10"></textarea><div class="mf"><button class="btn" data-x>Cancel</button><button class="btn pri" id="capGo">Add captions</button></div>`);$$('[data-x]',$('#mdl')).forEach(x=>x.onclick=closeModal);$('#capGo').onclick=()=>{const v=$('#capTa').value;closeModal();importCaptions(v)}};
- b.onchange=e=>{const id=e.target.dataset.capid;if(id){const f=findAny(id);if(f){f.o.text=e.target.value;commit({keepPanel:true})}}};
- b.addEventListener('click',e=>{const d=e.target.closest('[data-capdel]');if(d){S.P.over=S.P.over.filter(o=>o.id!==d.dataset.capdel);commit();return}const s=e.target.closest('[data-seekc]');if(s){const f=findAny(s.dataset.seekc);if(f){seek(f.o.start+.01);select(f.o.id)}}});
- const cc=$('#capCopy',b);if(cc)cc.onclick=()=>{navigator.clipboard.writeText(buildSRT()).then(()=>toast('SRT copied — paste it into a .srt file or YouTube'),()=>toast("Couldn't copy here"))};
- const cl=$('#capClear',b);if(cl)cl.onclick=async()=>{if(await confirmBox('Clear all captions?','This removes every caption clip. You can undo it.','Clear')){S.P.over=S.P.over.filter(o=>!o.cap);commit()}}},
 
 audio(b){const P=S.P,aud=Object.values(P.media).filter(m=>m.kind==='audio');const vol=P.audio.length?Math.round(P.audio[0].vol*100):100;const ao={mv:vol};
  b.innerHTML=`<button class="btn pri w" id="auAdd">${ic('music',18)} Add music or a voiceover</button>
@@ -1383,33 +1410,12 @@ track(b){const f=S.sel&&findAny(S.sel);const it=f&&f.k==='over'?f.o:null;
 elements(b){b.innerHTML=`<p class="hint">Shapes sit on the text track. Drag them on the preview to place them.</p><div class="tpre">${Object.entries(SHAPES).map(([k,s])=>`<button data-sh="${k}"><span style="display:inline-block;width:${k==='line'?60:k==='circle'?26:50}px;height:${k==='line'?3:26}px;border-radius:${k==='circle'?'50%':'6px'};background:${k==='shade'?'linear-gradient(transparent,#000)':s.color};vertical-align:middle;margin-right:10px;border:1px solid var(--line2)"></span><b>${s.label}</b></button>`).join('')}</div>
  <button class="btn w" id="elImg">${ic('image',18)} Add an image or logo</button><p class="hint">Images added here float over your video — good for a church logo or a watermark.</p>`;
  $$('[data-sh]',b).forEach(x=>x.onclick=()=>{const o=newShape(x.dataset.sh,S.t);if(x.dataset.sh==='shade'||x.dataset.sh==='tint')S.P.over.unshift(o);else S.P.over.push(o);commit();select(o.id)});
- $('#elImg',b).onclick=()=>pickFiles(async files=>{const before=new Set(Object.keys(S.P.media));await importFiles(files,{timeline:false});const added=Object.values(S.P.media).filter(m=>!before.has(m.id)&&m.kind==='image');added.forEach(m=>{const o=newImageItem(m,S.t);S.P.over.push(o);S.sel=o.id});commit()},'image/*',false)},
+ $('#elImg',b).onclick=()=>pickFiles(async files=>{const before=new Set(Object.keys(S.P.media));await importFiles(files,{timeline:false});const added=Object.values(S.P.media).filter(m=>!before.has(m.id)&&m.kind==='image');added.forEach(m=>{const o=newImageItem(m,S.t);S.P.over.push(o);S.sel=o.id});commit()},'image/*',false)}
 
-settings(b){const dark=document.documentElement.getAttribute('data-ov')==='dark';const inClaude=!!Cloud.sample;
- b.innerHTML=`<div class="well"><label class="tog">Dark mode<input type="checkbox" id="stDark" ${dark?'checked':''}></label><label class="lbl" for="stName" style="margin:0">Your name (for the welcome)</label><input class="inp" id="stName" value="${esc(LS.get('ov-name',''))}" placeholder="Micah"></div>
- <p class="sub-h">Edit with Claude</p><div class="well">${inClaude?'<span class="hint">Using your Claude account, since Oholio Video is open inside Claude.</span>':`
-  <label class="lbl" for="stKey" style="margin:0">Claude API key</label><input class="inp" id="stKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
-  <span class="hint" id="stKeyMsg">${S.hasKey?'A key is saved on this '+DEVICE+'. Paste a new one to replace it.':'No key yet.'}</span>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="stKeySave">Save key</button>${S.hasKey?'<button class="btn" id="stKeyDel">Remove key</button>':''}</div>
-  <label class="lbl" style="margin:4px 0 0">Model</label>${selBox('model',AI_MODELS,aiModel())}
-  <span class="hint">Get a key at <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com/settings/keys</a>. It's stored only on this ${DEVICE}, and Claude bills edits to that account (usually a few cents each).</span>`}</div>
- <p class="sub-h">Saving</p><div class="well"><span class="hint">${Cloud.col?'<b>Synced.</b> Your videos save to your Claude account.':NATIVE==='desktop'?'Your videos save automatically on this computer. Video files stay where they are; if you move or rename one, open Media and tap it to relink.':NATIVE==='ios'?'Your videos save automatically on this phone, and imported clips are copied into the app.':'Your videos save automatically in this browser.'}</span></div>
- ${DESK?`<p class="sub-h">Updates</p><div class="well"><span class="hint">Oholio Video ${esc(DESK.version)}</span><button class="btn" id="stUpd">${ic('download',18)} Check for updates</button></div>`:`<span class="hint">Oholio Video ${APP_VERSION}</span>`}
- <div id="stInst"></div>
- ${NATIVE==='ios'?'':`<p class="sub-h">Keyboard shortcuts</p><div class="well hint" style="gap:6px">${[['Space','Play / pause'],['S or ⌘B','Split at playhead'],['Delete','Delete selected'],['⌘Z / ⇧⌘Z','Undo / redo'],['⌘D','Duplicate'],['← →','Step one frame (⇧ = 1 s)'],['+ / −','Zoom timeline'],['/','Ask Claude'],['⌘E','Export']].map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:10px"><b>${k}</b><span>${v}</span></div>`).join('')}</div>`}
- <p class="hint">Oholio Video · part of the Oholio app family by MJ Designs.</p>`;
- $('#stDark',b).onchange=toggleTheme;$('#stName',b).onchange=e=>{S.userName='';setName(e.target.value);toast('Saved')};
- const sv=$('#stKeySave',b);if(sv)sv.onclick=async()=>{const v=$('#stKey',b).value.trim();const msg=$('#stKeyMsg',b);if(!v){msg.textContent='Paste your key first — it starts with sk-ant-.';return}if(!/^sk-ant-/.test(v)){msg.textContent='That doesn’t look like a Claude API key. It should start with sk-ant-.';return}sv.disabled=true;msg.textContent='Checking the key with Claude…';try{await testKey(v);await Secret.set(v);msg.textContent='Saved. Edit with Claude is ready.';toast('Claude API key saved');setTimeout(renderPanel,900)}catch(e){msg.textContent=e&&e.code==='bad_key'?'Claude didn’t accept that key. Copy it again from platform.claude.com/settings/keys.':e&&e.code==='network'?'Couldn’t reach Claude to check the key. Check your internet connection.':'Couldn’t check the key: '+((e&&e.message)||e&&e.code||'error')}sv.disabled=false};
- const dl=$('#stKeyDel',b);if(dl)dl.onclick=async()=>{await Secret.set('');toast('Key removed');renderPanel()};
- const ms=$('[data-sel="model"]',b);if(ms)ms.onchange=e=>{LS.set('ov-claude-model',e.target.value);toast('Using '+AI_MODELS[e.target.value].split(' —')[0])};
- const up=$('#stUpd',b);if(up)up.onclick=()=>{DESK.checkForUpdates(true);toast('Checking for updates…')};
- if(Cloud.assets)Cloud.assets.list().then(r=>{const u=r.usage;const e=$('#stInst');if(e&&u)e.insertAdjacentHTML('beforeend',`<span class="hint">Synced media: ${(u.bytes/1048576).toFixed(0)} MB of ${(u.maxBytes/1048576).toFixed(0)} MB</span>`)}).catch(()=>{});
- if(Cloud.desktop&&Cloud.desktop.install)Promise.resolve(Cloud.desktop.install.state()).then(st=>{const e=$('#stInst');if(!e)return;if(st==='available'){e.innerHTML=`<button class="btn w">${ic('laptop',18)} Install as a desktop app</button>`;e.firstChild.onclick=()=>Cloud.desktop.install.request()}}).catch(()=>{})}
 };
 
 /* ---------- small helpers used by panels ---------- */
 function addText(preset){const P=S.P;let st=S.t;if(st>=pdur()-.1&&P.main.length)st=Math.max(0,pdur()-3);const o=newText(preset,st);P.over.push(o);loadFont(o.st.font).then(requestDraw);commit();select(o.id);if(isMob())openPanel('edit')}
-function applyCapStyle(o,v){const base={...ST0,...TEXT_PRESETS.caption.st};if(v==='boxed')Object.assign(base,TEXT_PRESETS.boxed.st);if(v==='outline')Object.assign(base,{size:66,weight:900,strokeW:3,stroke:'#000000',shadow:.2,upper:true});if(v==='lowcap')Object.assign(base,{size:44,weight:700});o.st={...base};o.y=v==='lowcap'?.86:.74;o.anim={in:v==='boxed'?'pop':'none',out:'none',d:.2};o.cap=true}
 function applyTransition(type,d,only){const P=S.P;const cs=P.main;cs.forEach((c,i)=>{if(only&&c!==only)return;const tin=type==='slide'?'slide':type,tout=type==='slide'?'none':type;if(i>0||only)c.tin={type:i>0||type==='dip'?tin:'none',d};if(i<cs.length-1||only)c.tout={type:i<cs.length-1||type==='dip'?tout:'none',d}});if(type==='none')cs.forEach(c=>{if(!only||c===only){c.tin={type:'none',d};c.tout={type:'none',d}}});commit({keepPanel:true})}
 function paintFilterThumbs(b){const c=mainAt(S.t)||S.P.main[0];if(!c)return;const s=srcOf(c);const base=document.createElement('canvas');base.width=120;base.height=120;const bg=base.getContext('2d');
  if(s){const k=Math.max(120/s.w,120/s.h);bg.drawImage(s.el,(120-s.w*k)/2,(120-s.h*k)/2,s.w*k,s.h*k)}else{const th=thumbAt(c.m,c.in);if(th){const k=Math.max(120/th.width,120/th.height);bg.drawImage(th,(120-th.width*k)/2,(120-th.height*k)/2,th.width*k,th.height*k)}else return}
@@ -1419,16 +1425,16 @@ function parseCaptions(txt){const out=[];txt=String(txt).replace(/\r/g,'');const
  const blocks=txt.split(/\n\s*\n/);for(const bl of blocks){const ls=bl.split('\n').filter(l=>l.trim()&&!/^WEBVTT/.test(l));const ti=ls.findIndex(l=>l.includes('-->'));if(ti>=0){const[a,b2]=ls[ti].split('-->');const s=tm(a),e=tm(b2);const text=ls.slice(ti+1).join('\n').replace(/<[^>]+>/g,'').trim();if(s!=null&&e!=null&&text)out.push({s,e,text})}}
  if(!out.length){const lines=txt.split('\n').map(l=>l.trim()).filter(Boolean);for(const l of lines){const m=l.match(/^\[?((?:\d+:)?\d+:\d+(?:[.,]\d+)?)\]?\s*[-–:]?\s*(.+)$/);if(m)out.push({s:tm(m[1]),e:null,text:m[2].trim()})}for(let i=0;i<out.length;i++)if(out[i].e==null)out[i].e=out[i+1]?out[i+1].s:out[i].s+3}
  return out.filter(x=>x.e>x.s)}
-function importCaptions(txt){const items=parseCaptions(txt);if(!items.length){toast("Couldn't find any timed captions in that text");return}const P=S.P;const style=S.capStyle||'caption';
+function importCaptions(txt){const items=parseCaptions(txt);if(!items.length){toast("Couldn't find any timed captions in that text");return}const P=S.P;
  const first=P.main[0];
- for(const it of items.slice(0,1500)){const o=newText('caption',it.s);o.dur=Math.max(.2,it.e-it.s);o.text=it.text;applyCapStyle(o,style);P.over.push(o)}
+ for(const it of items.slice(0,1500)){const o=newText('caption',it.s);o.dur=Math.max(.2,it.e-it.s);o.text=it.text;applyCapStyle(o);P.over.push(o)}
  if(first&&P.media[first.m]&&first.in<.5){P.media[first.m].transcript=items.slice(0,4000).map(x=>[+x.s.toFixed(2),+x.e.toFixed(2),x.text])}
  commit();toast(`Added ${items.length} captions${first?' — Claude can use them as a transcript too':''}`)}
 function beginTrackMode(msg,onBox){pause();S.trackMode={msg,onBox:box=>{S.trackMode=null;$('#ovl').innerHTML='';onBox(box)}};$('#ovl').innerHTML='';drawOverlayUI();if(isMob())closePanel()}
 function cancelTrackMode(){S.trackMode=null;$('#ovl').innerHTML='';drawOverlayUI()}
 
 /* ---------- one-tap tools ---------- */
-async function runTool(k){if(!S.P.main.length){toast('Add a video first');return}if(S.busy){toast('One moment — finishing the current task');return}S.busy++;
+async function runTool(k){if(!S.P.main.length){toast('Add a video first');return}if(k==='captions'){openPanel('captions');if(S.hasOpenAI)setTimeout(autoCaptions,300);return}if(S.busy){toast('One moment — finishing the current task');return}S.busy++;
  try{if(k==='silence'){setProg('toolProg',.1,'Listening for pauses…');const r=await removeSilences({},p=>setProg('toolProg',p,'Listening for pauses…'));if(r.removed>0.05){commit();toast(`Removed ${r.removed.toFixed(1)}s of silence`)}else toast(r.note||'No long pauses found')}
   else if(k==='scenes'){const n=await splitScenes((p,m)=>setProg('toolProg',p,m));commit();toast(n?`Split at ${n} scene change${n>1?'s':''}`:'No scene changes found')}
   else if(k==='enhance'){await autoEnhance((p,m)=>setProg('toolProg',p,m));commit();toast('Colour balanced — tweak it under Adjust')}}
@@ -1531,6 +1537,36 @@ function startPickFollow(c,o){const P=S.P,m=P.media[c.m];if(!m||m.kind!=='video'
   const path=[...b.slice(0,-1),...f].map(([t,x,y])=>({t,x,y}));
   c.rf={keys:smoothPath(path,(o.smooth??50)/100,step,new Set()),zoom:(o.zoom??100)/100,mode:'pick'};c.tf.fit='fill';commit({keepPanel:true});toast('The crop now follows your subject')}
   catch(e){toast("Couldn't follow that subject")}S.busy--;hideProg('trProg');hideProg('rfProg');renderPanel()})}
+
+/* ---------- settings (dashboard page, or a window from inside the editor) ---------- */
+function renderSettings(b,again){again=again||(()=>renderSettings(b,again));const dark=document.documentElement.getAttribute('data-ov')==='dark';const inClaude=!!Cloud.sample;
+ b.innerHTML=`<div class="well"><label class="tog">Dark mode<input type="checkbox" id="stDark" ${dark?'checked':''}></label><label class="lbl" for="stName" style="margin:0">Your name (for the welcome)</label><input class="inp" id="stName" value="${esc(LS.get('ov-name',''))}" placeholder="Micah"></div>
+ <p class="sub-h">Edit with Claude</p><div class="well">${inClaude?'<span class="hint">Using your Claude account, since Oholio Video is open inside Claude.</span>':`
+  <label class="lbl" for="stKey" style="margin:0">Claude API key</label><input class="inp" id="stKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+  <span class="hint" id="stKeyMsg">${S.hasKey?'A key is saved on this '+DEVICE+'. Paste a new one to replace it.':'No key yet.'}</span>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="stKeySave">Save key</button>${S.hasKey?'<button class="btn" id="stKeyDel">Remove key</button>':''}</div>
+  <label class="lbl" style="margin:4px 0 0">Model</label>${selBox('model',AI_MODELS,aiModel())}
+  <span class="hint">Get a key at <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com/settings/keys</a>. It's stored only on this ${DEVICE}, and Claude bills edits to that account (usually a few cents each).</span>`}</div>
+ <p class="sub-h">Auto captions</p><div class="well">
+  <label class="lbl" for="stOk" style="margin:0">OpenAI API key</label><input class="inp" id="stOk" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…">
+  <span class="hint" id="stOkMsg">${S.hasOpenAI?'A key is saved on this '+DEVICE+'. Paste a new one to replace it.':'No key yet. Captions are made by OpenAI’s speech-to-text, billed by the minute of audio.'}</span>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="stOkSave">Save key</button>${S.hasOpenAI?'<button class="btn" id="stOkDel">Remove key</button>':''}</div>
+  <span class="hint">Get a key at <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a>. You can use the same key as Oholio Design. It's stored only on this ${DEVICE}.</span></div>
+ <p class="sub-h">Saving</p><div class="well"><span class="hint">${Cloud.col?'<b>Synced.</b> Your videos save to your Claude account.':NATIVE==='desktop'?'Your videos save automatically on this computer. Video files stay where they are; if you move or rename one, open Media and tap it to relink.':NATIVE==='ios'?'Your videos save automatically on this phone, and imported clips are copied into the app.':'Your videos save automatically in this browser.'}</span></div>
+ ${DESK?`<p class="sub-h">Updates</p><div class="well"><span class="hint">Oholio Video ${esc(DESK.version)}</span><button class="btn" id="stUpd">${ic('download',18)} Check for updates</button></div>`:`<span class="hint">Oholio Video ${APP_VERSION}</span>`}
+ <div id="stInst"></div>
+ ${NATIVE==='ios'?'':`<p class="sub-h">Keyboard shortcuts</p><div class="well hint" style="gap:6px">${[['Space','Play / pause'],['S or ⌘B','Split at playhead'],['Delete','Delete selected'],['⌘Z / ⇧⌘Z','Undo / redo'],['⌘D','Duplicate'],['← →','Step one frame (⇧ = 1 s)'],['+ / −','Zoom timeline'],['/','Ask Claude'],['⌘E','Export']].map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:10px"><b>${k}</b><span>${v}</span></div>`).join('')}</div>`}
+ <p class="hint">Oholio Video · part of the Oholio app family by MJ Designs.</p>`;
+ $('#stDark',b).onchange=toggleTheme;$('#stName',b).onchange=e=>{S.userName='';setName(e.target.value);toast('Saved')};
+ const sv=$('#stKeySave',b);if(sv)sv.onclick=async()=>{const v=$('#stKey',b).value.trim();const msg=$('#stKeyMsg',b);if(!v){msg.textContent='Paste your key first — it starts with sk-ant-.';return}if(!/^sk-ant-/.test(v)){msg.textContent='That doesn’t look like a Claude API key. It should start with sk-ant-.';return}sv.disabled=true;msg.textContent='Checking the key with Claude…';try{await testKey(v);await Secret.set(v);msg.textContent='Saved. Edit with Claude is ready.';toast('Claude API key saved');setTimeout(again,900);if(S.panel==='ai')renderPanel()}catch(e){msg.textContent=e&&e.code==='bad_key'?'Claude didn’t accept that key. Copy it again from platform.claude.com/settings/keys.':e&&e.code==='network'?'Couldn’t reach Claude to check the key. Check your internet connection.':'Couldn’t check the key: '+((e&&e.message)||e&&e.code||'error')}sv.disabled=false};
+ const ok=$('#stOkSave',b);if(ok)ok.onclick=async()=>{const v=$('#stOk',b).value.trim();const msg=$('#stOkMsg',b);if(!v){msg.textContent='Paste your key first — it starts with sk-.';return}if(!/^sk-/.test(v)){msg.textContent='That doesn’t look like an OpenAI key. It should start with sk-.';return}ok.disabled=true;msg.textContent='Checking the key with OpenAI…';try{await openaiCheck(v);await OpenAIKey.set(v);msg.textContent='Saved. Auto captions are ready.';toast('OpenAI key saved');setTimeout(again,900);if(S.panel==='captions')renderPanel()}catch(e){msg.textContent=e&&e.code==='bad_key'?'OpenAI didn’t accept that key. Copy it again from platform.openai.com/api-keys.':e&&e.code==='network'?'Couldn’t reach OpenAI to check the key. Check your internet connection.':'Couldn’t check the key: '+((e&&e.message)||e&&e.code||'error')}ok.disabled=false};
+ const od=$('#stOkDel',b);if(od)od.onclick=async()=>{await OpenAIKey.set('');toast('Key removed');again();if(S.panel==='captions')renderPanel()};
+ const dl=$('#stKeyDel',b);if(dl)dl.onclick=async()=>{await Secret.set('');toast('Key removed');again()};
+ const ms=$('[data-sel="model"]',b);if(ms)ms.onchange=e=>{LS.set('ov-claude-model',e.target.value);toast('Using '+AI_MODELS[e.target.value].split(' —')[0])};
+ const up=$('#stUpd',b);if(up)up.onclick=()=>{DESK.checkForUpdates(true);toast('Checking for updates…')};
+ if(Cloud.assets)Cloud.assets.list().then(r=>{const u=r.usage;const e=$('#stInst');if(e&&u)e.insertAdjacentHTML('beforeend',`<span class="hint">Synced media: ${(u.bytes/1048576).toFixed(0)} MB of ${(u.maxBytes/1048576).toFixed(0)} MB</span>`)}).catch(()=>{});
+ if(Cloud.desktop&&Cloud.desktop.install)Promise.resolve(Cloud.desktop.install.state()).then(st=>{const e=$('#stInst');if(!e)return;if(st==='available'){e.innerHTML=`<button class="btn w">${ic('laptop',18)} Install as a desktop app</button>`;e.firstChild.onclick=()=>Cloud.desktop.install.request()}}).catch(()=>{})}
+function openSettings(){if(S.view==='home'){go('settings');return}openModal(`<div class="mh"><h2>Settings</h2><button class="xbtn" data-x aria-label="Close">${ic('x')}</button></div><div class="fly-c" id="setBody"></div>`);$$('#mdl [data-x]').forEach(b=>b.onclick=closeModal);renderSettings($('#setBody'))}
 
 /* ================= Edit with Claude ================= */
 const AI_QUICK=[
@@ -1679,7 +1715,7 @@ function applyOps(ops,pack){const P=S.P,changes=[],later=[];const num=(v,d)=>{co
   case'delete_range':{const a=num(op.start,0),b=num(op.end,0);if(b>a){rippleDelete(a,b);changes.push(`Deleted ${fmtS(b-a)} at ${fmt(a)}`)}break}
   case'speed':{const v=clamp(num(op.value,1),.25,4);const ts=targetsMain(op.target);ts.forEach(c=>c.speed=v);layout();if(ts.length)changes.push(`Speed set to ${v}×`);break}
   case'text':case'title':{const st=TEXT_PRESETS[op.style]?op.style:'title';const o=newText(st,0);o.text=String(op.text||'').slice(0,300)||o.text;let start=num(op.start,NaN);const mid=op.media&&mediaOf(op.media);if(mid&&op.src!=null){const tl=srcToTL(mid,num(op.src,0));if(tl!=null)start=tl}if(!isFinite(start))start=0;o.start=clamp(start,0,Math.max(0,pdur()-.2));o.dur=clamp(num(op.duration,o.dur),.3,60);if(op.position==='top')o.y=.16;else if(op.position==='bottom')o.y=st==='lower'?.84:.76;else if(op.position==='middle')o.y=.5;P.over.push(o);loadFont(o.st.font).then(requestDraw);changes.push(`Added text “${o.text.split('\n')[0].slice(0,40)}”`);break}
-  case'captions':{let n=0;const style=S.capStyle||'caption';for(const it of(op.items||[]).slice(0,800)){const mid=it.media&&mediaOf(it.media);let s=num(it.start,NaN),e=num(it.end,NaN);if(mid&&it.src!=null){const a=srcToTL(mid,num(it.src,0));const b=srcToTL(mid,num(it.end,num(it.src,0)+2));if(a==null)continue;s=a;e=b!=null&&b>a?b:a+2}if(!isFinite(s))continue;if(!isFinite(e)||e<=s)e=s+2;const o=newText('caption',s);o.dur=clamp(e-s,.3,12);o.text=String(it.text||'').slice(0,200);applyCapStyle(o,style);if(o.text){P.over.push(o);n++}}if(n)changes.push(`Added ${n} captions`);break}
+  case'captions':{let n=0;for(const it of(op.items||[]).slice(0,800)){const mid=it.media&&mediaOf(it.media);let s=num(it.start,NaN),e=num(it.end,NaN);if(mid&&it.src!=null){const a=srcToTL(mid,num(it.src,0));const b=srcToTL(mid,num(it.end,num(it.src,0)+2));if(a==null)continue;s=a;e=b!=null&&b>a?b:a+2}if(!isFinite(s))continue;if(!isFinite(e)||e<=s)e=s+2;const o=newText('caption',s);o.dur=clamp(e-s,.3,12);o.text=String(it.text||'').slice(0,200);applyCapStyle(o);if(o.text){P.over.push(o);n++}}if(n)changes.push(`Added ${n} captions`);break}
   case'clear_text':{const b=P.over.length;P.over=P.over.filter(o=>op.captions_only?!o.cap:o.kind!=='text');if(P.over.length<b)changes.push('Cleared '+(op.captions_only?'captions':'text'));break}
   case'aspect':{const R={'9:16':[1080,1920],'16:9':[1920,1080],'1:1':[1080,1080],'4:5':[1080,1350]}[op.ratio];if(R&&(P.w!==R[0]||P.h!==R[1])){P.w=R[0];P.h=R[1];setupCanvas();fitStage();changes.push(`Canvas set to ${op.ratio}`)}break}
   case'reframe':{const mode=op.follow==='motion'?'motion':op.follow==='center'?'center':'face';later.push({label:'Following the speaker to reframe…',run:async()=>{const n=await autoReframe({mode,smooth:clamp(num(op.smooth,.6),0,1)*100,zoom:clamp(num(op.zoom,1),1,2.5)*100,scope:'all'},(p,m)=>setAIStatus(m||'Reframing…'));return n?`Reframed ${n} clip${n>1?'s':''} to follow ${mode==='face'?'the speaker':mode}`:null},fail:'Reframe could not finish'});break}
@@ -1695,6 +1731,124 @@ function applyOps(ops,pack){const P=S.P,changes=[],later=[];const num=(v,d)=>{co
   case'rename':if(op.name){P.name=String(op.name).slice(0,80);changes.push(`Renamed to “${P.name}”`)}break;
  }}catch(e){}}
  return{changes,later}}
+
+/* ================= Captions: styles and automatic captions ================= */
+const capsOf=P=>{P=P||S.P;if(!P.caps)P.caps={...CAPS0,...LS.get('ov-caps',{})};return P.caps};
+function applyCapStyle(o){const c=capsOf(),sd=CAP_STYLES[c.style]||CAP_STYLES.simple;const st={...ST0,...sd.st};
+ st.size=Math.round(st.size*(c.size||100)/100);if(c.upper!=null)st.upper=!!c.upper;if(c.hl&&(sd.mode==='karaoke'||sd.mode==='word'))st.hl=c.hl;
+ o.st=st;o.capMode=sd.mode;o.capStyle=c.style;o.cap=true;o.x=.5;o.y=c.pos==='top'?.16:c.pos==='middle'?.5:(sd.y||.74);
+ o.anim={in:sd.anim||'none',out:'none',d:.2};o.r=0;o.s=1}
+function restyleCaptions(){const P=S.P;let n=0;for(const o of P.over)if(o.kind==='text'&&o.cap){applyCapStyle(o);n++}LS.set('ov-caps',{style:P.caps.style,pos:P.caps.pos,size:P.caps.size,hl:P.caps.hl,upper:P.caps.upper});return n}
+function capTile(k,s,on){const st=s.st;const font=`font-family:'${st.font}',Figtree,sans-serif;font-weight:${st.weight};${st.upper?'text-transform:uppercase;':''}`;const stroke=st.strokeW?`-webkit-text-stroke:${Math.min(2,st.strokeW*.5)}px ${st.stroke};paint-order:stroke fill;`:'';
+ const w=['Grace','is','enough'];let inner;
+ if(s.mode==='karaoke')inner=w.map((x,i)=>i===1?(st.hlBox?`<span style="background:${st.hl};border-radius:5px;padding:0 3px">${x}</span>`:`<span style="color:${st.hl}">${x}</span>`):x).join(' ');
+ else if(s.mode==='word')inner=`<span style="font-size:1.5em">${w[0]}</span>`;
+ else if(s.mode==='build')inner=`${w[0]} ${w[1]} <span style="opacity:.25">${w[2]}</span>`;
+ else inner=w.join(' ');
+ const box=st.bgOp?`background:${st.bg};color:${st.color};padding:3px 8px;border-radius:6px;`:`color:${st.color};text-shadow:0 1px 4px rgba(0,0,0,.6);`;
+ return`<button class="captile${on?' on':''}" data-cs="${k}"><span class="cpv"><span style="${font}${stroke}${box}">${inner}</span></span><b>${esc(s.label)}</b></button>`}
+
+PANELS.captions=function(b){const P=S.P,c=capsOf();const caps=P.over.filter(o=>o.kind==='text'&&o.cap).sort((a,x)=>a.start-x.start);const sd=CAP_STYLES[c.style]||CAP_STYLES.simple;
+ const hasKey=!!S.hasOpenAI;
+ b.innerHTML=`<div class="well"><b style="font-size:15px">Auto captions</b><span class="hint">Listens to your video and writes captions timed to every word.</span>
+  ${hasKey?`<label class="lbl" style="margin:0">Language</label>${selBox('lang',{en:'English',es:'Spanish',auto:'Detect automatically'},LS.get('ov-cap-lang','en'))}
+  <label class="lbl" style="margin:0">Names and words to spell right <span style="font-weight:400;color:var(--ink3)">(optional)</span></label><input class="inp" id="capHint" placeholder="Batavia Baptist Temple, Pastor …" value="${esc(LS.get('ov-cap-hint',''))}">
+  <button class="btn pri" id="capAuto">${ic('captions',18)} ${caps.length?'Redo auto captions':'Generate captions'}</button>${progUI('capProg')}`:
+  `<span class="hint">Auto captions use your OpenAI API key (the same kind Oholio Design uses). Add it once in Settings.</span><button class="btn pri" id="capKey">${ic('gear',18)} Add OpenAI key</button>`}</div>
+ <p class="sub-h">Caption style</p><div class="capgrid">${Object.entries(CAP_STYLES).map(([k,s])=>capTile(k,s,c.style===k)).join('')}</div>
+ <div class="well">
+  <label class="lbl" style="margin:0">Position</label>${chipRow('pos',[['top','Top'],['middle','Middle'],['bottom','Bottom']],c.pos)}
+  ${pslider('Size','size',50,200,1,c.size||100)}
+  ${pslider('Words at once','words',1,10,1,c.words||sd.words)}
+  ${sd.mode==='karaoke'||sd.mode==='word'?`<label class="lbl" style="margin:0">Highlight colour</label><div class="sw" id="capHl">${['#ffd23f','#ff6a1f','#3ddc97','#4aa8ff','#c084fc','#ffffff','#ef4444'].map(x=>`<button style="background:${x}" data-v="${x}" class="${(c.hl||sd.st.hl)===x?'on':''}" aria-label="${x}"></button>`).join('')}</div>`:''}
+  <label class="tog">All caps<input type="checkbox" id="capUp" ${(c.upper!=null?c.upper:sd.st.upper)?'checked':''}></label>
+ </div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" id="capAdd">${ic('plus',18)} Add at playhead</button><button class="btn" id="capImp">${ic('upload',18)} Import .srt</button></div>
+ <button class="btn" id="capPaste">Paste captions or a transcript</button>
+ ${caps.length?`<p class="sub-h">${caps.length} caption${caps.length>1?'s':''}</p><div style="display:grid;gap:8px">${caps.slice(0,300).map(o=>`<div class="caprow"><small data-seekc="${o.id}">${fmt(o.start)}</small><input class="inp" data-capid="${o.id}" value="${esc(o.text)}" aria-label="Caption text"><button class="xbtn" data-capdel="${o.id}" aria-label="Delete caption">${ic('x',16)}</button></div>`).join('')}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" id="capCopy">${ic('copy',18)} Copy SRT</button><button class="btn" id="capClear">${ic('trash',18)} Clear all</button></div>`:''}`;
+ const opts={size:c.size||100,words:c.words||sd.words};
+ wirePS(b,opts,(k,v)=>{if(k==='size'){c.size=v;restyleCaptions();requestDraw()}if(k==='words')c.words=v});
+ b.addEventListener('change',e=>{const k=e.target.dataset.pk;if(k==='size')commit({keepPanel:true});if(k==='words'){const n=regroupCaptions(v=>v);if(n)commit({keepPanel:true})}});
+ wireChips(b,c,(k,v)=>{if(k==='pos'){restyleCaptions();commit({keepPanel:true})}});
+ $$('[data-cs]',b).forEach(x=>x.onclick=()=>{c.style=x.dataset.cs;c.hl='';c.upper=null;c.words=0;const n=restyleCaptions();if(n)commit();else{renderPanel();requestDraw()}});
+ const hl=$('#capHl',b);if(hl)hl.onclick=e=>{const t=e.target.closest('[data-v]');if(!t)return;c.hl=t.dataset.v;restyleCaptions();commit()};
+ $('#capUp',b).onchange=e=>{c.upper=e.target.checked;restyleCaptions();commit({keepPanel:true})};
+ const ak=$('#capKey',b);if(ak)ak.onclick=()=>openSettings();
+ const au=$('#capAuto',b);if(au)au.onclick=()=>autoCaptions();
+ const lg=$('[data-sel="lang"]',b);if(lg)lg.onchange=e=>LS.set('ov-cap-lang',e.target.value);
+ const hi=$('#capHint',b);if(hi)hi.onchange=e=>LS.set('ov-cap-hint',e.target.value.trim());
+ $('#capAdd',b).onclick=()=>{const o=newText('caption',S.t);o.text='Caption';applyCapStyle(o);S.P.over.push(o);commit();select(o.id);setTimeout(()=>{const i=$(`[data-capid="${o.id}"]`);if(i){i.focus();i.select()}},60)};
+ $('#capImp',b).onclick=()=>{const fi=$('#fileOne');fi.accept='.srt,.vtt,.txt,text/plain,text/vtt';fi.value='';fi.onchange=async()=>{const f=fi.files[0];if(f)importCaptions(await f.text())};fi.click()};
+ $('#capPaste',b).onclick=()=>{openModal(`<div class="mh"><div><h2>Paste captions</h2><p class="hint">Paste SRT or VTT text, or a transcript with times like “0:12 Hello everyone”.</p></div><button class="xbtn" data-x>${ic('x')}</button></div><textarea class="ta" id="capTa" rows="10"></textarea><div class="mf"><button class="btn" data-x>Cancel</button><button class="btn pri" id="capGo">Add captions</button></div>`);$$('[data-x]',$('#mdl')).forEach(x=>x.onclick=closeModal);$('#capGo').onclick=()=>{const v=$('#capTa').value;closeModal();importCaptions(v)}};
+ b.addEventListener('change',e=>{const id=e.target.dataset.capid;if(!id)return;const f=findAny(id);if(!f)return;const o=f.o,nt=e.target.value.trim();const nw=nt.split(/\s+/).filter(Boolean);if(o.words&&o.words.length===nw.length)o.words=o.words.map((w,i)=>[w[0],w[1],nw[i]]);else delete o.words;o.text=nt;commit({keepPanel:true})});
+ b.addEventListener('click',e=>{const d=e.target.closest('[data-capdel]');if(d){S.P.over=S.P.over.filter(o=>o.id!==d.dataset.capdel);commit();return}const s2=e.target.closest('[data-seekc]');if(s2){const f=findAny(s2.dataset.seekc);if(f){seek(f.o.start+.01);select(f.o.id)}}});
+ const cc=$('#capCopy',b);if(cc)cc.onclick=()=>{navigator.clipboard.writeText(buildSRT()).then(()=>toast('SRT copied — paste it into a .srt file or YouTube'),()=>toast("Couldn't copy here"))};
+ const cl=$('#capClear',b);if(cl)cl.onclick=async()=>{if(await confirmBox('Clear all captions?','This removes every caption clip. You can undo it.','Clear')){S.P.over=S.P.over.filter(o=>!o.cap);commit()}}};
+
+/* ---------- grouping timed words into captions ---------- */
+function groupWords(words,maxN){const out=[];let cur=[];
+ const flush=()=>{if(cur.length){out.push(cur);cur=[]}};
+ for(let i=0;i<words.length;i++){const w=words[i],prev=cur[cur.length-1];
+  if(prev&&(w.s-prev.e>.7||cur.length>=maxN||w.e-cur[0].s>3.6||/[.?!]$/.test(prev.w)&&cur.length>=2))flush();
+  cur.push(w);if(/[.?!]$/.test(w.w)&&cur.length>=Math.max(2,Math.ceil(maxN/2)))flush()}
+ flush();return out}
+function wordsToCaptions(words){const c=capsOf(),sd=CAP_STYLES[c.style]||CAP_STYLES.simple;const groups=groupWords(words,c.words||sd.words);const items=[];
+ groups.forEach((g,i)=>{const st=g[0].s,next=groups[i+1];let en=g[g.length-1].e;if(next&&next[0].s-en<.3)en=next[0].s;en=Math.max(en,st+.35);
+  const o=newText('caption',st);o.dur=+(en-st).toFixed(3);o.text=g.map(w=>w.w).join(' ');o.words=g.map(w=>[+(w.s-st).toFixed(3),+(w.e-st).toFixed(3),w.w]);o.auto=true;applyCapStyle(o);items.push(o)});
+ return items}
+function regroupCaptions(){const P=S.P;const auto=P.over.filter(o=>o.cap&&o.words&&o.words.length).sort((a,b)=>a.start-b.start);if(!auto.length)return 0;
+ const words=[];for(const o of auto)for(const w of o.words)words.push({s:o.start+w[0],e:o.start+w[1],w:w[2]});
+ P.over=P.over.filter(o=>!(o.cap&&o.words&&o.words.length));const items=wordsToCaptions(words);P.over.push(...items);return items.length}
+
+/* ---------- OpenAI key + transcription ---------- */
+const OpenAIKey={async get(){try{if(DESK&&DESK.getSecret)return(await DESK.getSecret('openai-key'))||''}catch(e){}return LS.get('ov-openai-key','')},async set(v){v=String(v||'').trim();S.hasOpenAI=!!v;if(DESK&&DESK.setSecret){try{await DESK.setSecret('openai-key',v);return}catch(e){}}LS.set('ov-openai-key',v)}};
+async function openaiCheck(key){let status=0;try{if(DESK&&DESK.openaiCheck)status=(await DESK.openaiCheck(key)).status;else{const r=await fetch('https://api.openai.com/v1/models',{headers:{Authorization:'Bearer '+key}});status=r.status}}catch(e){throw{code:'network'}}if(status===401||status===403)throw{code:'bad_key'};if(status<200||status>=300)throw{code:'api',message:'OpenAI answered '+status};return true}
+async function transcribeMP3(bytes,key,lang,hint){
+ let status=0,data=null;
+ try{if(DESK&&DESK.openaiTranscribe){const r=await DESK.openaiTranscribe(bytes,key,lang,hint);status=r.status;try{data=JSON.parse(r.text)}catch(e){}}
+  else{const fd=new FormData();fd.append('file',new Blob([bytes],{type:'audio/mpeg'}),'audio.mp3');fd.append('model','whisper-1');fd.append('response_format','verbose_json');fd.append('timestamp_granularities[]','word');fd.append('timestamp_granularities[]','segment');if(lang&&lang!=='auto')fd.append('language',lang);if(hint)fd.append('prompt',hint);
+   const r=await fetch('https://api.openai.com/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+key},body:fd});status=r.status;data=await r.json().catch(()=>null)}}
+ catch(e){throw{code:'network',message:String(e&&e.message||e)}}
+ if(status===401||status===403)throw{code:'bad_key'};if(status===429)throw{code:'rate_limited',message:data&&data.error&&data.error.message};if(status<200||status>=300)throw{code:'api',message:(data&&data.error&&data.error.message)||('OpenAI answered '+status)};
+ return data||{}}
+async function decodeMono(m,rate){const blob=await mediaBlob(m);if(!blob)throw new Error('The video file isn’t on this device');const buf=await blob.arrayBuffer();const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const oac=new AC(1,1,rate);
+ const ab=await new Promise((res,rej)=>{const p=oac.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)});const n=ab.length,out=new Float32Array(n),chs=ab.numberOfChannels;for(let c=0;c<chs;c++){const d=ab.getChannelData(c);for(let i=0;i<n;i++)out[i]+=d[i]/chs}return out}
+async function mp3Encode(samples,rate,onP){if(!window.lamejs)await loadScript('lame.js');const enc=new window.lamejs.Mp3Encoder(1,rate,40);const B=1152,out=[];const i16=new Int16Array(B);
+ for(let i=0;i<samples.length;i+=B){const n=Math.min(B,samples.length-i);for(let k=0;k<n;k++){const v=Math.max(-1,Math.min(1,samples[i+k]));i16[k]=v<0?v*32768:v*32767}const mp=enc.encodeBuffer(n===B?i16:i16.subarray(0,n));if(mp.length)out.push(new Uint8Array(mp));if(i%(B*400)===0){if(onP)onP(i/samples.length);await sleep(0)}}
+ const fl=enc.flush();if(fl.length)out.push(new Uint8Array(fl));const tot=out.reduce((a,b)=>a+b.length,0),u=new Uint8Array(tot);let o=0;for(const p of out){u.set(p,o);o+=p.length}return u}
+// Whisper's word list has no punctuation; copy it back from the sentence-level text so captions read naturally.
+function punctuate(words,segs){const norm=t=>String(t).toLowerCase().replace(/[^\p{L}\p{N}']/gu,'');const used=new Set();
+ for(const g of segs){const txt=String(g.text||'').trim();if(!txt)continue;const inSeg=[];words.forEach((w,i)=>{if(!used.has(i)&&Number(w.start)>=Number(g.start)-.08&&Number(w.start)<Number(g.end)-.01){inSeg.push(w);used.add(i)}});
+  const toks=txt.split(/\s+/).filter(Boolean);let k=0,lastM=null;
+  for(const w of inSeg){const n=norm(w.word);for(let j=k;j<Math.min(toks.length,k+4);j++){if(norm(toks[j])===n){w.word=toks[j];k=j+1;lastM=w;break}}}
+  const L=lastM||inSeg[inSeg.length-1],end=txt.slice(-1);if(L&&/[.?!]/.test(end)&&!/[.?!,;:]$/.test(String(L.word).trim()))L.word=String(L.word).trim()+end}}
+function usedSpans(P,mid,dur){const rs=P.main.filter(c=>c.m===mid).map(c=>[Math.max(0,c.in-.4),Math.min(dur,c.out+.4)]).sort((a,b)=>a[0]-b[0]);const out=[];for(const r of rs){const L=out[out.length-1];if(L&&r[0]-L[1]<4)L[1]=Math.max(L[1],r[1]);else out.push([...r])}return out}
+function splitSpan(a,b,max){const out=[];let s=a;while(b-s>max){out.push([s,s+max]);s+=max}out.push([s,b]);return out}
+async function autoCaptions(){
+ const P=S.P;if(!P.main.length){toast('Add a video first');return}if(S.busy){toast('One moment — finishing the current task');return}
+ const key=await OpenAIKey.get();if(!key){openSettings();return}
+ const existing=P.over.filter(o=>o.cap).length;if(existing&&!await confirmBox('Replace your captions?',`This replaces the ${existing} caption${existing>1?'s':''} on the timeline with new ones. You can undo it.`,'Replace'))return;
+ const lang=LS.get('ov-cap-lang','en'),hint=LS.get('ov-cap-hint','');const btn=$('#capAuto');if(btn)btn.disabled=true;S.busy++;pause();
+ const st=(p,m)=>setProg('capProg',p,m);
+ try{layout();const mids=[...new Set(P.main.map(c=>c.m))].filter(id=>P.media[id]&&P.media[id].kind==='video');if(!mids.length)throw new Error('There’s no video with sound on the timeline');
+  const words=[];const RATE=16000;let step=0;
+  for(const mid of mids){const m=P.media[mid];if(M.offline.has(mid))continue;st(.02,`Reading the sound in ${m.name}…`);
+   let pcm;try{pcm=await decodeMono(m,RATE)}catch(e){throw new Error(`Couldn’t read the sound in ${m.name}`)}
+   const spans=usedSpans(P,mid,pcm.length/RATE).flatMap(([a,b])=>splitSpan(a,b,600));const segs=[];
+   for(let si=0;si<spans.length;si++){const[a,b]=spans[si];const part=pcm.subarray(Math.floor(a*RATE),Math.floor(b*RATE));if(part.length<RATE*.3)continue;
+    const base=(si/spans.length);st(base*.9+.03,`Preparing audio… part ${si+1} of ${spans.length}`);
+    const mp3=await mp3Encode(part,RATE,p=>st((base+p/spans.length*.3)*.9+.03,`Preparing audio… part ${si+1} of ${spans.length}`));
+    st((base+.35/spans.length)*.9+.03,spans.length>1?`Listening… part ${si+1} of ${spans.length}`:'Listening to what’s said…');
+    const r=await transcribeMP3(mp3,key,lang,hint);punctuate(r.words||[],r.segments||[]);
+    for(const w of(r.words||[])){const s=a+Number(w.start||0),e=a+Number(w.end||w.start||0);const tl=srcToTL(mid,s);if(tl==null)continue;let te=srcToTL(mid,Math.min(e,s+2));if(te==null||te<tl)te=tl+.25;const t=String(w.word||'').trim();if(t)words.push({s:tl,e:te,w:t})}
+    for(const g of(r.segments||[]))segs.push([+(a+g.start).toFixed(2),+(a+g.end).toFixed(2),String(g.text||'').trim()])}
+   if(segs.length)m.transcript=segs.slice(0,6000);pcm=null}
+  if(!words.length){toast('No speech found in this video');return}
+  words.sort((a,b)=>a.s-b.s);
+  P.over=P.over.filter(o=>!o.cap);const items=wordsToCaptions(words);P.over.push(...items);items.forEach(o=>loadFont(o.st.font));
+  commit({keepPanel:true});renderPanel();toast(`Added ${items.length} captions — pick a style below`);st(1,'Done')}
+ catch(e){const map={bad_key:'OpenAI didn’t accept the API key. Check it in Settings.',network:'Couldn’t reach OpenAI. Check your internet connection.',rate_limited:'OpenAI says you’ve hit a limit'+(e&&e.message?': '+e.message:'. Add credit to your OpenAI account and try again.')};toast(map[e&&e.code]||('Captions didn’t finish: '+((e&&e.message)||e)),6000)}
+ finally{S.busy--;hideProg('capProg');const b2=$('#capAuto');if(b2)b2.disabled=false}}
 
 /* ================= Export ================= */
 const EX_PRESETS=[
@@ -1829,7 +1983,7 @@ function wireHome(){
  homeIcons();
  $('#hCreate').onclick=newMenu;$('#tCreate').onclick=newMenu;
  $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
- $('#hTheme').onclick=toggleTheme;$('#tTheme').onclick=toggleTheme;$('#mTheme').onclick=toggleTheme;
+ $('#hTheme').onclick=toggleTheme;$('#mTheme').onclick=toggleTheme;
  $('#hSearch').addEventListener('input',e=>{S.query=e.target.value;renderHome()});
  const hb=$('#homeBody');
  hb.addEventListener('click',e=>{const mo=e.target.closest('[data-pmore]');if(mo){e.stopPropagation();projectMenu(mo.dataset.pmore,mo);return}const op=e.target.closest('[data-open]');if(op){const P=S.projects.find(p=>p.id===op.dataset.open);if(P)openProject(P);return}const f=e.target.closest('[data-fmt]');if(f){createFormat(f.dataset.fmt);return}const t=e.target.closest('[data-tpl]');if(t)createTemplate(t.dataset.tpl)});
@@ -1843,7 +1997,7 @@ function wireHome(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.P){if(S.playing&&!S.exporting)pause();saveNow()}});
  window.addEventListener('pagehide',()=>{if(S.P)saveNow()});
  document.addEventListener('pointerdown',()=>{if(S.view==='editor')ensureAudio()},{capture:true})}
-function setName(n){n=String(n||'').trim().slice(0,40);if(n)LS.set('ov-name',n);const first=n.split(/\s+/)[0]||'';if(first&&!S.userName)S.userName=first;const av=$('#hAvatar');if(!av.querySelector('img'))av.innerHTML=first?esc(first[0].toUpperCase()):ic('user',20);$('#hName').textContent=first||'You';if(S.view==='home')$('#hWelcome').textContent=first?'Welcome, '+first:'Welcome'}
+function setName(n){n=String(n||'').trim().slice(0,40);if(n)LS.set('ov-name',n);const first=n.split(/\s+/)[0]||'';if(first&&!S.userName)S.userName=first;const av=$('#hAvatar');if(!av.querySelector('img'))av.innerHTML=first?esc(first[0].toUpperCase()):ic('user',20);$('#hName').textContent=first||'You';if(S.view==='home'&&S.homeTab!=='settings')$('#hWelcome').textContent=first?'Welcome, '+first:'Welcome'}
 function showUpdate(u){const b=$('#upd');if(!u)return;
  if(u.state==='available'){b.innerHTML=`<div><b>Oholio Video ${esc(u.version)} is ready</b><small>${u.canInstall?'It installs in a few seconds, then reopens.':u.why==='not-installed'?'Move Oholio Video to your Applications folder first, or download it again.':'Download the new version from the download page.'}</small></div><button class="btn pri" id="updGo">${u.canInstall?'Update now':'Download'}</button><button class="xbtn" id="updX" aria-label="Later">${ic('x',18)}</button>`;b.classList.add('on');$('#updGo').onclick=()=>{if(u.canInstall)DESK.installUpdate();else DESK.openExternal(u.url)};$('#updX').onclick=()=>b.classList.remove('on')}
  else if(u.state==='progress'){const pct=u.total?Math.round(u.got/u.total*100):0;b.innerHTML=`<div><b>${u.phase==='download'?'Downloading update… '+pct+'%':u.phase==='install'?'Installing update…':'Restarting Oholio Video…'}</b><div class="prog" style="margin-top:8px"><i style="width:${u.phase==='download'?pct:100}%"></i></div></div>`;b.classList.add('on')}
@@ -1853,7 +2007,8 @@ async function boot(){
  if(NATIVE==='ios'){const v=document.querySelector('meta[name=viewport]');if(v)v.content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'}
  GL.init();wireHome();showView('home');renderHome();
  setName(LS.get('ov-name',''));$('#hAvatar').onclick=async()=>{const v=await askText('Your name',LS.get('ov-name',''),'Save');if(v){S.userName='';setName(v)}};
- Secret.get().then(k=>{S.hasKey=!!k;if(S.panel==='ai'||S.panel==='settings')renderPanel()}).catch(()=>{});
+ Secret.get().then(k=>{S.hasKey=!!k;if(S.panel==='ai')renderPanel()}).catch(()=>{});
+ OpenAIKey.get().then(k=>{S.hasOpenAI=!!k;if(S.panel==='captions')renderPanel()}).catch(()=>{});
  if(DESK&&DESK.onUpdate)DESK.onUpdate(showUpdate);
  if(NATIVE!=='web'||!window.claude){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
  FONTS.forEach(f=>loadFont(f));document.fonts&&document.fonts.ready.then(()=>{if(S.view==='editor')requestDraw()});

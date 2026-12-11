@@ -31,36 +31,21 @@ ai(b){
  <p class="sub-h">One-tap tools</p><div class="tpre">
   <button data-tool1="silence"><b>Remove silences</b><br><span class="hint">Cuts pauses and dead air from the video track</span></button>
   <button data-tool1="scenes"><b>Split at scene changes</b><br><span class="hint">Cuts clips wherever the camera angle changes</span></button>
-  <button data-tool1="enhance"><b>Auto enhance</b><br><span class="hint">Balances brightness, contrast and colour</span></button></div>
+  <button data-tool1="enhance"><b>Auto enhance</b><br><span class="hint">Balances brightness, contrast and colour</span></button>
+  <button data-tool1="captions"><b>Auto captions</b><br><span class="hint">Writes captions from what's said, timed to every word</span></button></div>
  ${progUI('toolProg')}
- <p class="hint">Claude can see your video but can't hear the words. To cut by what's said or get exact captions, import a transcript (.srt) under Captions.</p>`;
+ <p class="hint">Claude sees frames and sound levels but can't hear words on its own. Run <b>Auto captions</b> first and Claude can also cut by what's said.</p>`;
  renderAILog();
  const inp=$('#aiIn',b),go=$('#aiGo',b);
  go.onclick=()=>{if(S.ai.busy){S.ai.ctl&&S.ai.ctl.abort();return}const v=inp.value;inp.value='';aiSend(v)};
  inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go.click()}};
  $$('[data-q]',b).forEach(c=>c.onclick=()=>{inp.value=AI_QUICK[+c.dataset.q][1];inp.focus()});
  $$('[data-tool1]',b).forEach(x=>x.onclick=()=>runTool(x.dataset.tool1));
- const mic=$('#aiMic',b);if(mic)wireMic(mic,inp);const sk=$('#aiSetKey',b);if(sk)sk.onclick=()=>openPanel('settings');
+ const mic=$('#aiMic',b);if(mic)wireMic(mic,inp);const sk=$('#aiSetKey',b);if(sk)sk.onclick=()=>openSettings();
  setAIBusyUI()},
 
 text(b){b.innerHTML=`<p class="hint">Tap a style to add it at the playhead, then type your words in the inspector.</p><div class="tpre">${Object.entries(TEXT_PRESETS).map(([k,p])=>`<button data-tp="${k}" style="font-family:'${p.st.font||'Figtree'}';font-weight:${p.st.weight||700};${p.st.italic?'font-style:italic;':''}${p.st.upper?'text-transform:uppercase;':''}font-size:${clamp((p.st.size||64)/4.2,15,30)}px;${p.st.bgOp?`background:${p.st.bg};color:${p.st.color||'#fff'};`:''}">${esc(p.label)}</button>`).join('')}</div>`;
  $$('[data-tp]',b).forEach(x=>x.onclick=()=>addText(x.dataset.tp))},
-
-captions(b){const P=S.P;const caps=P.over.filter(o=>o.kind==='text'&&o.cap).sort((a,c)=>a.start-c.start);
- b.innerHTML=`<p class="hint">Captions are text clips that show one phrase at a time. Import an .srt or .vtt from YouTube, Descript or another tool, or type them at the playhead.</p>
- <label class="lbl">Style</label>${chipRow('cs',[['caption','Simple centered'],['boxed','Boxed'],['outline','Bold outline'],['lowcap','Small lower']],S.capStyle||'caption')}
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" id="capAdd">${ic('plus',18)} Add at playhead</button><button class="btn" id="capImp">${ic('upload',18)} Import .srt</button></div>
- <button class="btn" id="capPaste">Paste captions or a transcript</button>
- ${caps.length?`<p class="sub-h">${caps.length} caption${caps.length>1?'s':''}</p><div style="display:grid;gap:8px">${caps.slice(0,300).map(o=>`<div class="caprow"><small data-seekc="${o.id}">${fmt(o.start)}</small><input class="inp" data-capid="${o.id}" value="${esc(o.text)}" aria-label="Caption text"><button class="xbtn" data-capdel="${o.id}" aria-label="Delete caption">${ic('x',16)}</button></div>`).join('')}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" id="capCopy">${ic('copy',18)} Copy SRT</button><button class="btn" id="capClear">${ic('trash',18)} Clear all</button></div>`:''}
- <p class="hint">Automatic captions from speech aren't built in yet — paste or import a transcript and Claude can also use it to cut by what's said.</p>`;
- wireChips(b,S,(k,v)=>{S.capStyle=v;if(caps.length){caps.forEach(o=>applyCapStyle(o,v));commit()}});
- $('#capAdd',b).onclick=()=>{const o=newText('caption',S.t);applyCapStyle(o,S.capStyle||'caption');o.text='Caption';S.P.over.push(o);commit();select(o.id);setTimeout(()=>{const i=$(`[data-capid="${o.id}"]`);if(i){i.focus();i.select()}},60)};
- $('#capImp',b).onclick=()=>{const fi=$('#fileOne');fi.accept='.srt,.vtt,.txt,text/plain,text/vtt';fi.value='';fi.onchange=async()=>{const f=fi.files[0];if(f)importCaptions(await f.text())};fi.click()};
- $('#capPaste',b).onclick=()=>{openModal(`<div class="mh"><div><h2>Paste captions</h2><p class="hint">Paste SRT or VTT text, or a transcript with times like “0:12 Hello everyone”.</p></div><button class="xbtn" data-x>${ic('x')}</button></div><textarea class="ta" id="capTa" rows="10"></textarea><div class="mf"><button class="btn" data-x>Cancel</button><button class="btn pri" id="capGo">Add captions</button></div>`);$$('[data-x]',$('#mdl')).forEach(x=>x.onclick=closeModal);$('#capGo').onclick=()=>{const v=$('#capTa').value;closeModal();importCaptions(v)}};
- b.onchange=e=>{const id=e.target.dataset.capid;if(id){const f=findAny(id);if(f){f.o.text=e.target.value;commit({keepPanel:true})}}};
- b.addEventListener('click',e=>{const d=e.target.closest('[data-capdel]');if(d){S.P.over=S.P.over.filter(o=>o.id!==d.dataset.capdel);commit();return}const s=e.target.closest('[data-seekc]');if(s){const f=findAny(s.dataset.seekc);if(f){seek(f.o.start+.01);select(f.o.id)}}});
- const cc=$('#capCopy',b);if(cc)cc.onclick=()=>{navigator.clipboard.writeText(buildSRT()).then(()=>toast('SRT copied — paste it into a .srt file or YouTube'),()=>toast("Couldn't copy here"))};
- const cl=$('#capClear',b);if(cl)cl.onclick=async()=>{if(await confirmBox('Clear all captions?','This removes every caption clip. You can undo it.','Clear')){S.P.over=S.P.over.filter(o=>!o.cap);commit()}}},
 
 audio(b){const P=S.P,aud=Object.values(P.media).filter(m=>m.kind==='audio');const vol=P.audio.length?Math.round(P.audio[0].vol*100):100;const ao={mv:vol};
  b.innerHTML=`<button class="btn pri w" id="auAdd">${ic('music',18)} Add music or a voiceover</button>
@@ -120,33 +105,12 @@ track(b){const f=S.sel&&findAny(S.sel);const it=f&&f.k==='over'?f.o:null;
 elements(b){b.innerHTML=`<p class="hint">Shapes sit on the text track. Drag them on the preview to place them.</p><div class="tpre">${Object.entries(SHAPES).map(([k,s])=>`<button data-sh="${k}"><span style="display:inline-block;width:${k==='line'?60:k==='circle'?26:50}px;height:${k==='line'?3:26}px;border-radius:${k==='circle'?'50%':'6px'};background:${k==='shade'?'linear-gradient(transparent,#000)':s.color};vertical-align:middle;margin-right:10px;border:1px solid var(--line2)"></span><b>${s.label}</b></button>`).join('')}</div>
  <button class="btn w" id="elImg">${ic('image',18)} Add an image or logo</button><p class="hint">Images added here float over your video — good for a church logo or a watermark.</p>`;
  $$('[data-sh]',b).forEach(x=>x.onclick=()=>{const o=newShape(x.dataset.sh,S.t);if(x.dataset.sh==='shade'||x.dataset.sh==='tint')S.P.over.unshift(o);else S.P.over.push(o);commit();select(o.id)});
- $('#elImg',b).onclick=()=>pickFiles(async files=>{const before=new Set(Object.keys(S.P.media));await importFiles(files,{timeline:false});const added=Object.values(S.P.media).filter(m=>!before.has(m.id)&&m.kind==='image');added.forEach(m=>{const o=newImageItem(m,S.t);S.P.over.push(o);S.sel=o.id});commit()},'image/*',false)},
+ $('#elImg',b).onclick=()=>pickFiles(async files=>{const before=new Set(Object.keys(S.P.media));await importFiles(files,{timeline:false});const added=Object.values(S.P.media).filter(m=>!before.has(m.id)&&m.kind==='image');added.forEach(m=>{const o=newImageItem(m,S.t);S.P.over.push(o);S.sel=o.id});commit()},'image/*',false)}
 
-settings(b){const dark=document.documentElement.getAttribute('data-ov')==='dark';const inClaude=!!Cloud.sample;
- b.innerHTML=`<div class="well"><label class="tog">Dark mode<input type="checkbox" id="stDark" ${dark?'checked':''}></label><label class="lbl" for="stName" style="margin:0">Your name (for the welcome)</label><input class="inp" id="stName" value="${esc(LS.get('ov-name',''))}" placeholder="Micah"></div>
- <p class="sub-h">Edit with Claude</p><div class="well">${inClaude?'<span class="hint">Using your Claude account, since Oholio Video is open inside Claude.</span>':`
-  <label class="lbl" for="stKey" style="margin:0">Claude API key</label><input class="inp" id="stKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
-  <span class="hint" id="stKeyMsg">${S.hasKey?'A key is saved on this '+DEVICE+'. Paste a new one to replace it.':'No key yet.'}</span>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="stKeySave">Save key</button>${S.hasKey?'<button class="btn" id="stKeyDel">Remove key</button>':''}</div>
-  <label class="lbl" style="margin:4px 0 0">Model</label>${selBox('model',AI_MODELS,aiModel())}
-  <span class="hint">Get a key at <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com/settings/keys</a>. It's stored only on this ${DEVICE}, and Claude bills edits to that account (usually a few cents each).</span>`}</div>
- <p class="sub-h">Saving</p><div class="well"><span class="hint">${Cloud.col?'<b>Synced.</b> Your videos save to your Claude account.':NATIVE==='desktop'?'Your videos save automatically on this computer. Video files stay where they are; if you move or rename one, open Media and tap it to relink.':NATIVE==='ios'?'Your videos save automatically on this phone, and imported clips are copied into the app.':'Your videos save automatically in this browser.'}</span></div>
- ${DESK?`<p class="sub-h">Updates</p><div class="well"><span class="hint">Oholio Video ${esc(DESK.version)}</span><button class="btn" id="stUpd">${ic('download',18)} Check for updates</button></div>`:`<span class="hint">Oholio Video ${APP_VERSION}</span>`}
- <div id="stInst"></div>
- ${NATIVE==='ios'?'':`<p class="sub-h">Keyboard shortcuts</p><div class="well hint" style="gap:6px">${[['Space','Play / pause'],['S or ⌘B','Split at playhead'],['Delete','Delete selected'],['⌘Z / ⇧⌘Z','Undo / redo'],['⌘D','Duplicate'],['← →','Step one frame (⇧ = 1 s)'],['+ / −','Zoom timeline'],['/','Ask Claude'],['⌘E','Export']].map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:10px"><b>${k}</b><span>${v}</span></div>`).join('')}</div>`}
- <p class="hint">Oholio Video · part of the Oholio app family by MJ Designs.</p>`;
- $('#stDark',b).onchange=toggleTheme;$('#stName',b).onchange=e=>{S.userName='';setName(e.target.value);toast('Saved')};
- const sv=$('#stKeySave',b);if(sv)sv.onclick=async()=>{const v=$('#stKey',b).value.trim();const msg=$('#stKeyMsg',b);if(!v){msg.textContent='Paste your key first — it starts with sk-ant-.';return}if(!/^sk-ant-/.test(v)){msg.textContent='That doesn’t look like a Claude API key. It should start with sk-ant-.';return}sv.disabled=true;msg.textContent='Checking the key with Claude…';try{await testKey(v);await Secret.set(v);msg.textContent='Saved. Edit with Claude is ready.';toast('Claude API key saved');setTimeout(renderPanel,900)}catch(e){msg.textContent=e&&e.code==='bad_key'?'Claude didn’t accept that key. Copy it again from platform.claude.com/settings/keys.':e&&e.code==='network'?'Couldn’t reach Claude to check the key. Check your internet connection.':'Couldn’t check the key: '+((e&&e.message)||e&&e.code||'error')}sv.disabled=false};
- const dl=$('#stKeyDel',b);if(dl)dl.onclick=async()=>{await Secret.set('');toast('Key removed');renderPanel()};
- const ms=$('[data-sel="model"]',b);if(ms)ms.onchange=e=>{LS.set('ov-claude-model',e.target.value);toast('Using '+AI_MODELS[e.target.value].split(' —')[0])};
- const up=$('#stUpd',b);if(up)up.onclick=()=>{DESK.checkForUpdates(true);toast('Checking for updates…')};
- if(Cloud.assets)Cloud.assets.list().then(r=>{const u=r.usage;const e=$('#stInst');if(e&&u)e.insertAdjacentHTML('beforeend',`<span class="hint">Synced media: ${(u.bytes/1048576).toFixed(0)} MB of ${(u.maxBytes/1048576).toFixed(0)} MB</span>`)}).catch(()=>{});
- if(Cloud.desktop&&Cloud.desktop.install)Promise.resolve(Cloud.desktop.install.state()).then(st=>{const e=$('#stInst');if(!e)return;if(st==='available'){e.innerHTML=`<button class="btn w">${ic('laptop',18)} Install as a desktop app</button>`;e.firstChild.onclick=()=>Cloud.desktop.install.request()}}).catch(()=>{})}
 };
 
 /* ---------- small helpers used by panels ---------- */
 function addText(preset){const P=S.P;let st=S.t;if(st>=pdur()-.1&&P.main.length)st=Math.max(0,pdur()-3);const o=newText(preset,st);P.over.push(o);loadFont(o.st.font).then(requestDraw);commit();select(o.id);if(isMob())openPanel('edit')}
-function applyCapStyle(o,v){const base={...ST0,...TEXT_PRESETS.caption.st};if(v==='boxed')Object.assign(base,TEXT_PRESETS.boxed.st);if(v==='outline')Object.assign(base,{size:66,weight:900,strokeW:3,stroke:'#000000',shadow:.2,upper:true});if(v==='lowcap')Object.assign(base,{size:44,weight:700});o.st={...base};o.y=v==='lowcap'?.86:.74;o.anim={in:v==='boxed'?'pop':'none',out:'none',d:.2};o.cap=true}
 function applyTransition(type,d,only){const P=S.P;const cs=P.main;cs.forEach((c,i)=>{if(only&&c!==only)return;const tin=type==='slide'?'slide':type,tout=type==='slide'?'none':type;if(i>0||only)c.tin={type:i>0||type==='dip'?tin:'none',d};if(i<cs.length-1||only)c.tout={type:i<cs.length-1||type==='dip'?tout:'none',d}});if(type==='none')cs.forEach(c=>{if(!only||c===only){c.tin={type:'none',d};c.tout={type:'none',d}}});commit({keepPanel:true})}
 function paintFilterThumbs(b){const c=mainAt(S.t)||S.P.main[0];if(!c)return;const s=srcOf(c);const base=document.createElement('canvas');base.width=120;base.height=120;const bg=base.getContext('2d');
  if(s){const k=Math.max(120/s.w,120/s.h);bg.drawImage(s.el,(120-s.w*k)/2,(120-s.h*k)/2,s.w*k,s.h*k)}else{const th=thumbAt(c.m,c.in);if(th){const k=Math.max(120/th.width,120/th.height);bg.drawImage(th,(120-th.width*k)/2,(120-th.height*k)/2,th.width*k,th.height*k)}else return}
@@ -156,16 +120,16 @@ function parseCaptions(txt){const out=[];txt=String(txt).replace(/\r/g,'');const
  const blocks=txt.split(/\n\s*\n/);for(const bl of blocks){const ls=bl.split('\n').filter(l=>l.trim()&&!/^WEBVTT/.test(l));const ti=ls.findIndex(l=>l.includes('-->'));if(ti>=0){const[a,b2]=ls[ti].split('-->');const s=tm(a),e=tm(b2);const text=ls.slice(ti+1).join('\n').replace(/<[^>]+>/g,'').trim();if(s!=null&&e!=null&&text)out.push({s,e,text})}}
  if(!out.length){const lines=txt.split('\n').map(l=>l.trim()).filter(Boolean);for(const l of lines){const m=l.match(/^\[?((?:\d+:)?\d+:\d+(?:[.,]\d+)?)\]?\s*[-–:]?\s*(.+)$/);if(m)out.push({s:tm(m[1]),e:null,text:m[2].trim()})}for(let i=0;i<out.length;i++)if(out[i].e==null)out[i].e=out[i+1]?out[i+1].s:out[i].s+3}
  return out.filter(x=>x.e>x.s)}
-function importCaptions(txt){const items=parseCaptions(txt);if(!items.length){toast("Couldn't find any timed captions in that text");return}const P=S.P;const style=S.capStyle||'caption';
+function importCaptions(txt){const items=parseCaptions(txt);if(!items.length){toast("Couldn't find any timed captions in that text");return}const P=S.P;
  const first=P.main[0];
- for(const it of items.slice(0,1500)){const o=newText('caption',it.s);o.dur=Math.max(.2,it.e-it.s);o.text=it.text;applyCapStyle(o,style);P.over.push(o)}
+ for(const it of items.slice(0,1500)){const o=newText('caption',it.s);o.dur=Math.max(.2,it.e-it.s);o.text=it.text;applyCapStyle(o);P.over.push(o)}
  if(first&&P.media[first.m]&&first.in<.5){P.media[first.m].transcript=items.slice(0,4000).map(x=>[+x.s.toFixed(2),+x.e.toFixed(2),x.text])}
  commit();toast(`Added ${items.length} captions${first?' — Claude can use them as a transcript too':''}`)}
 function beginTrackMode(msg,onBox){pause();S.trackMode={msg,onBox:box=>{S.trackMode=null;$('#ovl').innerHTML='';onBox(box)}};$('#ovl').innerHTML='';drawOverlayUI();if(isMob())closePanel()}
 function cancelTrackMode(){S.trackMode=null;$('#ovl').innerHTML='';drawOverlayUI()}
 
 /* ---------- one-tap tools ---------- */
-async function runTool(k){if(!S.P.main.length){toast('Add a video first');return}if(S.busy){toast('One moment — finishing the current task');return}S.busy++;
+async function runTool(k){if(!S.P.main.length){toast('Add a video first');return}if(k==='captions'){openPanel('captions');if(S.hasOpenAI)setTimeout(autoCaptions,300);return}if(S.busy){toast('One moment — finishing the current task');return}S.busy++;
  try{if(k==='silence'){setProg('toolProg',.1,'Listening for pauses…');const r=await removeSilences({},p=>setProg('toolProg',p,'Listening for pauses…'));if(r.removed>0.05){commit();toast(`Removed ${r.removed.toFixed(1)}s of silence`)}else toast(r.note||'No long pauses found')}
   else if(k==='scenes'){const n=await splitScenes((p,m)=>setProg('toolProg',p,m));commit();toast(n?`Split at ${n} scene change${n>1?'s':''}`:'No scene changes found')}
   else if(k==='enhance'){await autoEnhance((p,m)=>setProg('toolProg',p,m));commit();toast('Colour balanced — tweak it under Adjust')}}
@@ -268,3 +232,33 @@ function startPickFollow(c,o){const P=S.P,m=P.media[c.m];if(!m||m.kind!=='video'
   const path=[...b.slice(0,-1),...f].map(([t,x,y])=>({t,x,y}));
   c.rf={keys:smoothPath(path,(o.smooth??50)/100,step,new Set()),zoom:(o.zoom??100)/100,mode:'pick'};c.tf.fit='fill';commit({keepPanel:true});toast('The crop now follows your subject')}
   catch(e){toast("Couldn't follow that subject")}S.busy--;hideProg('trProg');hideProg('rfProg');renderPanel()})}
+
+/* ---------- settings (dashboard page, or a window from inside the editor) ---------- */
+function renderSettings(b,again){again=again||(()=>renderSettings(b,again));const dark=document.documentElement.getAttribute('data-ov')==='dark';const inClaude=!!Cloud.sample;
+ b.innerHTML=`<div class="well"><label class="tog">Dark mode<input type="checkbox" id="stDark" ${dark?'checked':''}></label><label class="lbl" for="stName" style="margin:0">Your name (for the welcome)</label><input class="inp" id="stName" value="${esc(LS.get('ov-name',''))}" placeholder="Micah"></div>
+ <p class="sub-h">Edit with Claude</p><div class="well">${inClaude?'<span class="hint">Using your Claude account, since Oholio Video is open inside Claude.</span>':`
+  <label class="lbl" for="stKey" style="margin:0">Claude API key</label><input class="inp" id="stKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+  <span class="hint" id="stKeyMsg">${S.hasKey?'A key is saved on this '+DEVICE+'. Paste a new one to replace it.':'No key yet.'}</span>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="stKeySave">Save key</button>${S.hasKey?'<button class="btn" id="stKeyDel">Remove key</button>':''}</div>
+  <label class="lbl" style="margin:4px 0 0">Model</label>${selBox('model',AI_MODELS,aiModel())}
+  <span class="hint">Get a key at <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com/settings/keys</a>. It's stored only on this ${DEVICE}, and Claude bills edits to that account (usually a few cents each).</span>`}</div>
+ <p class="sub-h">Auto captions</p><div class="well">
+  <label class="lbl" for="stOk" style="margin:0">OpenAI API key</label><input class="inp" id="stOk" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…">
+  <span class="hint" id="stOkMsg">${S.hasOpenAI?'A key is saved on this '+DEVICE+'. Paste a new one to replace it.':'No key yet. Captions are made by OpenAI’s speech-to-text, billed by the minute of audio.'}</span>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="stOkSave">Save key</button>${S.hasOpenAI?'<button class="btn" id="stOkDel">Remove key</button>':''}</div>
+  <span class="hint">Get a key at <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a>. You can use the same key as Oholio Design. It's stored only on this ${DEVICE}.</span></div>
+ <p class="sub-h">Saving</p><div class="well"><span class="hint">${Cloud.col?'<b>Synced.</b> Your videos save to your Claude account.':NATIVE==='desktop'?'Your videos save automatically on this computer. Video files stay where they are; if you move or rename one, open Media and tap it to relink.':NATIVE==='ios'?'Your videos save automatically on this phone, and imported clips are copied into the app.':'Your videos save automatically in this browser.'}</span></div>
+ ${DESK?`<p class="sub-h">Updates</p><div class="well"><span class="hint">Oholio Video ${esc(DESK.version)}</span><button class="btn" id="stUpd">${ic('download',18)} Check for updates</button></div>`:`<span class="hint">Oholio Video ${APP_VERSION}</span>`}
+ <div id="stInst"></div>
+ ${NATIVE==='ios'?'':`<p class="sub-h">Keyboard shortcuts</p><div class="well hint" style="gap:6px">${[['Space','Play / pause'],['S or ⌘B','Split at playhead'],['Delete','Delete selected'],['⌘Z / ⇧⌘Z','Undo / redo'],['⌘D','Duplicate'],['← →','Step one frame (⇧ = 1 s)'],['+ / −','Zoom timeline'],['/','Ask Claude'],['⌘E','Export']].map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:10px"><b>${k}</b><span>${v}</span></div>`).join('')}</div>`}
+ <p class="hint">Oholio Video · part of the Oholio app family by MJ Designs.</p>`;
+ $('#stDark',b).onchange=toggleTheme;$('#stName',b).onchange=e=>{S.userName='';setName(e.target.value);toast('Saved')};
+ const sv=$('#stKeySave',b);if(sv)sv.onclick=async()=>{const v=$('#stKey',b).value.trim();const msg=$('#stKeyMsg',b);if(!v){msg.textContent='Paste your key first — it starts with sk-ant-.';return}if(!/^sk-ant-/.test(v)){msg.textContent='That doesn’t look like a Claude API key. It should start with sk-ant-.';return}sv.disabled=true;msg.textContent='Checking the key with Claude…';try{await testKey(v);await Secret.set(v);msg.textContent='Saved. Edit with Claude is ready.';toast('Claude API key saved');setTimeout(again,900);if(S.panel==='ai')renderPanel()}catch(e){msg.textContent=e&&e.code==='bad_key'?'Claude didn’t accept that key. Copy it again from platform.claude.com/settings/keys.':e&&e.code==='network'?'Couldn’t reach Claude to check the key. Check your internet connection.':'Couldn’t check the key: '+((e&&e.message)||e&&e.code||'error')}sv.disabled=false};
+ const ok=$('#stOkSave',b);if(ok)ok.onclick=async()=>{const v=$('#stOk',b).value.trim();const msg=$('#stOkMsg',b);if(!v){msg.textContent='Paste your key first — it starts with sk-.';return}if(!/^sk-/.test(v)){msg.textContent='That doesn’t look like an OpenAI key. It should start with sk-.';return}ok.disabled=true;msg.textContent='Checking the key with OpenAI…';try{await openaiCheck(v);await OpenAIKey.set(v);msg.textContent='Saved. Auto captions are ready.';toast('OpenAI key saved');setTimeout(again,900);if(S.panel==='captions')renderPanel()}catch(e){msg.textContent=e&&e.code==='bad_key'?'OpenAI didn’t accept that key. Copy it again from platform.openai.com/api-keys.':e&&e.code==='network'?'Couldn’t reach OpenAI to check the key. Check your internet connection.':'Couldn’t check the key: '+((e&&e.message)||e&&e.code||'error')}ok.disabled=false};
+ const od=$('#stOkDel',b);if(od)od.onclick=async()=>{await OpenAIKey.set('');toast('Key removed');again();if(S.panel==='captions')renderPanel()};
+ const dl=$('#stKeyDel',b);if(dl)dl.onclick=async()=>{await Secret.set('');toast('Key removed');again()};
+ const ms=$('[data-sel="model"]',b);if(ms)ms.onchange=e=>{LS.set('ov-claude-model',e.target.value);toast('Using '+AI_MODELS[e.target.value].split(' —')[0])};
+ const up=$('#stUpd',b);if(up)up.onclick=()=>{DESK.checkForUpdates(true);toast('Checking for updates…')};
+ if(Cloud.assets)Cloud.assets.list().then(r=>{const u=r.usage;const e=$('#stInst');if(e&&u)e.insertAdjacentHTML('beforeend',`<span class="hint">Synced media: ${(u.bytes/1048576).toFixed(0)} MB of ${(u.maxBytes/1048576).toFixed(0)} MB</span>`)}).catch(()=>{});
+ if(Cloud.desktop&&Cloud.desktop.install)Promise.resolve(Cloud.desktop.install.state()).then(st=>{const e=$('#stInst');if(!e)return;if(st==='available'){e.innerHTML=`<button class="btn w">${ic('laptop',18)} Install as a desktop app</button>`;e.firstChild.onclick=()=>Cloud.desktop.install.request()}}).catch(()=>{})}
+function openSettings(){if(S.view==='home'){go('settings');return}openModal(`<div class="mh"><h2>Settings</h2><button class="xbtn" data-x aria-label="Close">${ic('x')}</button></div><div class="fly-c" id="setBody"></div>`);$$('#mdl [data-x]').forEach(b=>b.onclick=closeModal);renderSettings($('#setBody'))}

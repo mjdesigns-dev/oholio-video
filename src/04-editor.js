@@ -1,6 +1,6 @@
 /* ================= Editor ================= */
 const TOOLS=[{id:'media',ic:'film',tip:'Media'},{id:'ai',ic:'sparkles',tip:'Edit with Claude',cls:'ai'},{id:'text',ic:'type',tip:'Text'},{id:'captions',ic:'captions',tip:'Captions'},{id:'audio',ic:'music',tip:'Audio'},{id:'effects',ic:'wand',tip:'Effects & transitions'},{id:'reframe',ic:'crop',tip:'Auto reframe'},{id:'track',ic:'target',tip:'Motion tracking'},{id:'elements',ic:'shapes',tip:'Elements'}];
-const PANEL_TITLES={media:'Media',ai:'Edit with Claude',text:'Text',captions:'Captions',audio:'Audio',effects:'Effects',reframe:'Auto reframe',track:'Motion tracking',elements:'Elements',settings:'Settings',edit:'Edit'};
+const PANEL_TITLES={media:'Media',ai:'Edit with Claude',text:'Text',captions:'Captions',audio:'Audio',effects:'Effects',reframe:'Auto reframe',track:'Motion tracking',elements:'Elements',edit:'Edit'};
 let edBuilt=false;
 function setupCanvas(){const P=S.P;const k=Math.min(1,1280/Math.max(P.w,P.h));cv.width=Math.round(P.w*k/2)*2;cv.height=Math.round(P.h*k/2)*2}
 function buildEditor(){
@@ -26,11 +26,11 @@ function buildEditor(){
 }
 function renderRail(){
  const r=$('#erail');
- r.innerHTML=`<img class="appicon" src="icon.png" alt="Oholio Video" id="rHome" title="Back to dashboard"><button class="rb plus" id="rAdd" data-tip="Import media" aria-label="Import media">${ic('plus')}</button>`+TOOLS.map(t=>`<button class="rb ${t.cls||''}${S.panel===t.id?' on':''}" data-tool="${t.id}" data-tip="${t.tip}" aria-label="${t.tip}">${ic(t.ic)}</button>`).join('')+`<div class="sp"></div><button class="rb" id="rTheme" aria-label="Theme"></button><button class="rb${S.panel==='settings'?' on':''}" data-tool="settings" data-tip="Settings" aria-label="Settings">${ic('gear')}</button>`;
+ r.innerHTML=`<img class="appicon" src="icon.png" alt="Oholio Video" id="rHome" title="Back to dashboard"><button class="rb plus" id="rAdd" data-tip="Import media" aria-label="Import media">${ic('plus')}</button>`+TOOLS.map(t=>`<button class="rb ${t.cls||''}${S.panel===t.id?' on':''}" data-tool="${t.id}" data-tip="${t.tip}" aria-label="${t.tip}">${ic(t.ic)}</button>`).join('')+`<div class="sp"></div><button class="rb" id="rTheme" aria-label="Theme"></button>`;
  $('#rHome').onclick=()=>closeProject();$('#rAdd').onclick=()=>pickFiles(f=>importFiles(f));$('#rTheme').onclick=toggleTheme;
  $$('[data-tool]',r).forEach(b=>b.onclick=()=>openPanel(b.dataset.tool));
  const mt=$('#mtools');const selOn=!!S.sel;
- mt.innerHTML=`<button id="mtBack"><i>${ic('home')}</i>Home</button><button id="mtAdd"><i>${ic('plus')}</i>Import</button>`+(selOn?`<button data-tool="edit" class="${S.panel==='edit'?'on':''}"><i>${ic('sliders')}</i>Edit</button>`:'')+TOOLS.map(t=>`<button data-tool="${t.id}" class="${t.cls||''}${S.panel===t.id?' on':''}"><i>${ic(t.ic)}</i>${t.id==='ai'?'Claude':t.tip.split(' ')[0]}</button>`).join('')+`<button id="mtTheme"></button><button data-tool="settings" class="${S.panel==='settings'?'on':''}"><i>${ic('gear')}</i>Settings</button>`;
+ mt.innerHTML=`<button id="mtBack"><i>${ic('home')}</i>Home</button><button id="mtAdd"><i>${ic('plus')}</i>Import</button>`+(selOn?`<button data-tool="edit" class="${S.panel==='edit'?'on':''}"><i>${ic('sliders')}</i>Edit</button>`:'')+TOOLS.map(t=>`<button data-tool="${t.id}" class="${t.cls||''}${S.panel===t.id?' on':''}"><i>${ic(t.ic)}</i>${t.id==='ai'?'Claude':t.tip.split(' ')[0]}</button>`).join('')+`<button id="mtTheme"></button>`;
  $('#mtBack').onclick=()=>closeProject();$('#mtAdd').onclick=()=>pickFiles(f=>importFiles(f));$('#mtTheme').onclick=toggleTheme;
  $$('[data-tool]',mt).forEach(b=>b.onclick=()=>openPanel(b.dataset.tool));
  $('#eBack').style.display=isMob()?'grid':'none';

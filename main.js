@@ -130,6 +130,28 @@ ipcMain.handle('claude-request', async (e, body, key) => {
   }
 });
 
+/* ---------- auto captions with OpenAI speech-to-text (sent from here, so no browser rules get in the way) ---------- */
+ipcMain.handle('openai-check', async (e, key) => {
+  try {
+    const r = await fetch('https://api.openai.com/v1/models', { headers: { Authorization: 'Bearer ' + String(key || '') }, signal: AbortSignal.timeout(30000) });
+    return { status: r.status };
+  } catch (err) { throw new Error(String(err && err.message || err)); }
+});
+ipcMain.handle('openai-transcribe', async (e, bytes, key, lang, hint) => {
+  try {
+    const fd = new FormData();
+    fd.append('file', new Blob([Buffer.from(bytes)], { type: 'audio/mpeg' }), 'audio.mp3');
+    fd.append('model', 'whisper-1');
+    fd.append('response_format', 'verbose_json');
+    fd.append('timestamp_granularities[]', 'word');
+    fd.append('timestamp_granularities[]', 'segment');
+    if (lang && lang !== 'auto') fd.append('language', String(lang));
+    if (hint) fd.append('prompt', String(hint));
+    const r = await fetch('https://api.openai.com/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: 'Bearer ' + String(key || '') }, body: fd, signal: AbortSignal.timeout(15 * 60 * 1000) });
+    return { status: r.status, text: await r.text() };
+  } catch (err) { throw new Error(String(err && err.message || err)); }
+});
+
 /* ---------- window ---------- */
 function createMainWindow() {
   mainWin = new BrowserWindow({

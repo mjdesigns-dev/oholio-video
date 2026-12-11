@@ -135,6 +135,19 @@ const TEXT_PRESETS={
  bold:{label:'Big bold',text:'Big bold',y:.45,st:{font:'Anton',size:170,weight:400,upper:true,lh:1,ls:1},anim:{in:'zoom',out:'fade',d:.35},dur:2.5},
  handwritten:{label:'Handwritten',text:'Thank you!',y:.5,st:{font:'Caveat',size:130,weight:700},anim:{in:'type',out:'fade',d:.4},dur:3}
 };
+/* caption looks: mode phrase = whole caption at once, karaoke = spoken word lights up, word = one word at a time, build = words appear as they're said */
+const CAP_STYLES={
+ simple:{label:'Simple',mode:'phrase',words:6,st:{font:'Figtree',size:62,weight:800,color:'#ffffff',shadow:.6}},
+ boxed:{label:'Boxed',mode:'phrase',words:5,anim:'pop',st:{font:'Figtree',size:56,weight:800,color:'#111111',bg:'#ffffff',bgOp:1,shadow:0,pad:.4,radius:.35}},
+ outline:{label:'Bold outline',mode:'phrase',words:4,st:{font:'Montserrat',size:66,weight:900,upper:true,color:'#ffffff',strokeW:3,stroke:'#000000',shadow:.25}},
+ highlight:{label:'Highlight word',mode:'karaoke',words:4,st:{font:'Montserrat',size:64,weight:900,upper:true,color:'#ffffff',strokeW:2.6,stroke:'#000000',shadow:.3,hl:'#ffd23f'}},
+ pill:{label:'Word box',mode:'karaoke',words:4,st:{font:'Figtree',size:60,weight:800,color:'#ffffff',shadow:.45,hl:'#ff6a1f',hlBox:true}},
+ single:{label:'One word',mode:'word',words:3,st:{font:'Anton',size:124,weight:400,upper:true,color:'#ffffff',strokeW:3,stroke:'#000000',shadow:.3,hl:'#ffffff'}},
+ build:{label:'Word by word',mode:'build',words:6,st:{font:'Figtree',size:62,weight:800,color:'#ffffff',shadow:.6}},
+ subtitle:{label:'Subtitle bar',mode:'phrase',words:9,y:.88,st:{font:'Figtree',size:44,weight:600,color:'#ffffff',bg:'#000000',bgOp:.66,shadow:0,pad:.35,radius:.15,width:.9}},
+ elegant:{label:'Elegant',mode:'phrase',words:6,st:{font:'DM Serif Display',size:66,weight:400,color:'#ffffff',shadow:.55}}
+};
+const CAPS0={style:'simple',pos:'bottom',size:100,hl:'',upper:null,words:0};
 const SHAPES={rect:{label:'Rounded box',w:.7,h:.16,color:'#111114',op:.85,radius:.3},circle:{label:'Circle',w:.3,h:.3,color:'#ff6a1f',op:1},line:{label:'Line',w:.5,h:.006,color:'#ffffff',op:1},shade:{label:'Bottom shade',w:1,h:.45,color:'#000000',op:.85,y:.78},tint:{label:'Color tint',w:1,h:1,color:'#ff6a1f',op:.18,y:.5}};
 const FORMATS=[{id:'sermon',name:'Sermon clip',w:1080,h:1920,ic:'phone'},{id:'reel',name:'Reel / Short',w:1080,h:1920,ic:'film'},{id:'yt',name:'YouTube',w:1920,h:1080,ic:'play'},{id:'ann',name:'Announcement',w:1920,h:1080,ic:'monitor'},{id:'sq',name:'Square post',w:1080,h:1080,ic:'square'},{id:'pt',name:'Portrait post',w:1080,h:1350,ic:'image'},{id:'4k',name:'4K video',w:3840,h:2160,ic:'monitor'},{id:'custom',name:'Custom size',w:0,h:0,ic:'sliders'}];
 

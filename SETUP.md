@@ -6,6 +6,7 @@ Do these once, in order. Each step ends with a way to check it worked.
 2. [Wait for the first Mac and Windows build](#2-wait-for-the-first-mac-and-windows-build)
 3. [Install on your Mac or Windows computer](#3-install-on-your-mac-or-windows-computer)
 4. [Add your Claude API key](#4-add-your-claude-api-key)
+4b. [Add your OpenAI key for auto captions](#4b-add-your-openai-key-for-auto-captions)
 5. [iPhone and iPad app (TestFlight)](#5-iphone-and-ipad-app-testflight)
 6. [Making changes later](#6-making-changes-later)
 7. [If something goes wrong](#7-if-something-goes-wrong)
@@ -56,11 +57,11 @@ Open https://mjdesigns-dev.github.io/oholio-video/ on the computer.
 2. If a blue box says **Windows protected your PC**, click **More info**, then **Run anyway**.
 3. It installs and opens by itself. Next time, open it from the Start menu or the desktop icon.
 
-**Check it worked:** the dashboard says **Welcome** with the row of video sizes. Click the gear in an open video,
-type your name under **Your name**, and the dashboard greets you by name.
+**Check it worked:** the dashboard says **Welcome** with the row of video sizes. Click **Settings** (the gear in
+the left menu of the dashboard), type your name under **Your name**, and the dashboard greets you by name.
 
 Updates: when a new version is out, a notice appears at the bottom with **Update now**. It installs in a few
-seconds and reopens. You can also check from the gear › **Updates** › **Check for updates**.
+seconds and reopens. You can also check from **Settings** on the dashboard › **Updates** › **Check for updates**.
 
 ## 4. Add your Claude API key
 
@@ -71,8 +72,8 @@ usually costs a few cents, billed to that account. You do this once on each comp
 2. Go to https://platform.claude.com/settings/billing and add credits (for example $10). Edits won't work with $0.
 3. Go to https://platform.claude.com/settings/keys and click **Create key**. Name it `Oholio Video`, then click
    **Create key** again. Copy the key it shows (it starts with `sk-ant-`). It's only shown once.
-4. In Oholio Video, open any video, click the **gear** at the bottom of the left menu (on iPhone: **Settings** at
-   the end of the bottom row), paste the key into **Claude API key**, and click **Save key**.
+4. In Oholio Video, go to the dashboard and click **Settings** (the gear in the left menu; on iPhone, **Settings**
+   in the bottom row), paste the key into **Claude API key**, and click **Save key**.
 
 **Check it worked:** under the box it says **Saved. Edit with Claude is ready.** Then open **Edit with Claude**
 (the sparkle button), type `Add a title at the start`, and press the orange arrow. A title appears on the timeline.
@@ -82,6 +83,25 @@ usually costs a few cents, billed to that account. You do this once on each comp
 
 The **Model** menu under the key lets you choose Sonnet 5.5 (recommended), Opus 5.5 (smartest, slower, costs
 more) or Haiku 5.5 (fastest, cheapest).
+
+## 4b. Add your OpenAI key for auto captions
+
+Auto captions listen to your video with OpenAI's speech-to-text and write captions timed to every word. You can
+use the same OpenAI key as Oholio Design, or make a new one.
+
+1. Go to https://platform.openai.com/api-keys, sign in, click **Create new secret key**, name it `Oholio Video`,
+   and copy the key (it starts with `sk-`).
+2. In Oholio Video, open **Settings** on the dashboard, paste it into **OpenAI API key** under **Auto captions**,
+   and click **Save key**.
+
+**Check it worked:** it says **Saved. Auto captions are ready.** Then open a video, click **Captions** in the left
+menu, and click **Generate captions**. Captions appear on the Text track in a minute or two (longer for long
+videos). Pick a look under **Caption style**: Simple, Boxed, Bold outline, Highlight word, Word box, One word,
+Word by word, Subtitle bar or Elegant. **Position**, **Size**, **Words at once**, **Highlight colour** and
+**All caps** change every caption at once.
+
+Tip: type church names and other tricky words under **Names and words to spell right** before generating.
+After captions are made, Edit with Claude can also cut by what's said ("keep the part about grace").
 
 ## 5. iPhone and iPad app (TestFlight)
 
@@ -169,7 +189,7 @@ with **CapApp-SPM** and **capacitor-swift-pm** (no red errors).
    yourself. Turn on **Automatic Distribution**.
 2. On your iPhone, open **TestFlight** (you have it from Oholio Calendar). Oholio Video appears there; tap **Install**.
 3. Tap **Oholio Video** in TestFlight and make sure **Automatic Updates** is on.
-4. Open Oholio Video, tap **Settings** at the end of the bottom row, and paste your Claude API key (step 4).
+4. Open Oholio Video, tap **Settings** in the bottom row of the dashboard, and paste your Claude and OpenAI keys (steps 4 and 4b).
 
 **Check it worked:** the Oholio Video icon is on your home screen, and tapping + then Import opens your Photos.
 To save a finished video, tap **Export**, then **Save or share**, then **Save Video**.

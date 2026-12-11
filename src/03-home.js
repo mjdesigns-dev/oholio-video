@@ -10,9 +10,10 @@ const TEMPLATES=[
 function homeIcons(){
  $('#hCreate').innerHTML=ic('plus');$('#tCreate').innerHTML=ic('plus');
  $('#nHome').innerHTML=ic('home')+'Home';$('#nProj').innerHTML=ic('folder')+'Projects';$('#nTpl').innerHTML=ic('grid')+'Templates';
- $('#tHome').innerHTML=ic('home')+'Home';$('#tProj').innerHTML=ic('folder')+'Projects';$('#tTpl').innerHTML=ic('grid')+'Templates';
+ $('#nSet').innerHTML=ic('gear')+'Settings';
+ $('#tHome').innerHTML=ic('home')+'Home';$('#tProj').innerHTML=ic('folder')+'Projects';$('#tTpl').innerHTML=ic('grid')+'Templates';$('#tSet').innerHTML=ic('gear')+'Settings';
  $('#hSearchIc').innerHTML=ic('search',22);themeIcons()}
-function themeIcons(){const d=document.documentElement.getAttribute('data-ov')==='dark';const lab=d?'Light':'Dark',i=ic(d?'sun':'moon');$('#hTheme').innerHTML=i+lab;$('#tTheme').innerHTML=i+lab;$('#mTheme').innerHTML=i;const rt=$('#rTheme');if(rt){rt.innerHTML=i;rt.dataset.tip=lab+' mode'}const mt=$('#mtTheme');if(mt)mt.innerHTML=`<i>${i}</i>${lab}`}
+function themeIcons(){const d=document.documentElement.getAttribute('data-ov')==='dark';const lab=d?'Light':'Dark',i=ic(d?'sun':'moon');$('#hTheme').innerHTML=i+lab;$('#mTheme').innerHTML=i;const rt=$('#rTheme');if(rt){rt.innerHTML=i;rt.dataset.tip=lab+' mode'}const mt=$('#mtTheme');if(mt)mt.innerHTML=`<i>${i}</i>${lab}`}
 function toggleTheme(){const d=document.documentElement.getAttribute('data-ov')==='dark';const n=d?'light':'dark';document.documentElement.setAttribute('data-ov',n);LS.set('ov-theme',n);try{localStorage.setItem('ov-theme',n)}catch(e){}themeIcons();if(S.view==='editor'){renderTL()}}
 function fmtTile(f){const A=f.w&&f.h?f.w/f.h:1,M=f.w?104:96,w=Math.round(M*Math.min(1,A)),h=Math.round(M*Math.min(1,1/A));return`<button class="fmt" data-fmt="${f.id}"><span class="tile"><span class="box" style="width:${w}px;height:${h}px">${ic(f.ic,26)}</span></span><b>${esc(f.name)}</b><small>${f.w?f.w+' × '+f.h:'any size'}</small></button>`}
 function projCard(P){const d=pdurOf(P);return`<div class="pcard" data-open="${esc(P.id)}" tabindex="0"><div class="pthumb">${P.thumb?`<img src="${esc(P.thumb)}" alt="">`:`<span class="ph">${ic('film',40)}</span>`}</div><div class="pmeta"><div><b>${esc(P.name)}</b><small>Edited ${ago(P.updated)} · ${P.w} × ${P.h}${d?' · '+fmtD(d):''}</small></div><button class="more" data-pmore="${esc(P.id)}" aria-label="More">${ic('more')}</button></div></div>`}
@@ -21,8 +22,10 @@ function tplCard(t){const A=t.w/t.h,M=120,w=Math.round(M*Math.min(1,A)*1.15),h=M
 function renderHome(){
  const q=S.query.trim().toLowerCase(),tab=S.homeTab;
  $$('[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===tab&&!b.classList.contains('appicon')));
- $('#hWelcome').textContent=S.userName?`Welcome, ${S.userName}`:'Welcome';
- $('#hSub').textContent=tab==='projects'?'All your videos in one place.':tab==='templates'?'Start from something ready-made.':'What are we making today?';
+ $('#hWelcome').textContent=tab==='settings'?'Settings':S.userName?`Welcome, ${S.userName}`:'Welcome';
+ $('#hSub').textContent=tab==='projects'?'All your videos in one place.':tab==='templates'?'Start from something ready-made.':tab==='settings'?'Your preferences and keys.':'What are we making today?';
+ $('.search').style.display=tab==='settings'?'none':'';
+ if(tab==='settings'){$('#homeBody').innerHTML='<div class="setwrap" id="setPage"></div>';renderSettings($('#setPage'));return}
  const ps=[...S.projects].sort((a,b)=>b.updated-a.updated).filter(p=>!q||p.name.toLowerCase().includes(q));
  const fm=FORMATS.filter(f=>!q||(f.name+' '+f.w+' '+f.h).toLowerCase().includes(q));
  const tp=TEMPLATES.filter(t=>!q||(t.name+' '+t.desc).toLowerCase().includes(q));

@@ -45,7 +45,9 @@ jobs:
         include:
           - os: windows-latest
             target: --win
-          - os: macos-15
+          # macOS 26 has Xcode 26, which turns build/icon.icon into the full-size icon macOS Tahoe draws without a
+          # gray tile (same as Oholio Design). GitHub's Intel Macs build the Apple-silicon half of the app just the same.
+          - os: macos-26-intel
             target: --mac
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
