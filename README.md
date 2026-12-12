@@ -9,6 +9,19 @@ Made by [MJ Designs](https://mjdesigns.media).
 
 First-time setup (GitHub Pages, installing, the Claude API key and the iPhone app) is in [SETUP.md](SETUP.md).
 
+## What's new in 1.2.0
+- **Drag and drop**: drag clips, photos, music, text styles, shapes, looks and transitions from the left
+  panels onto the video (lays it on top where you drop it) or onto any track on the timeline.
+- **More tracks**: add as many overlay tracks (video, photos and text on top) and audio tracks as you need,
+  with Add track, the track menus, or by dropping on "Drop here for a new track". Drag clips between tracks,
+  including from the main video track to an overlay track and back. Hide, mute, reorder or delete tracks.
+- **Overlay video**: picture in picture or B-roll on top of the main video, with its own sound, rounded corners,
+  Fill the frame and Corner presets.
+- **Crop and position**: drag the video on the preview to move it inside the frame (you see the hidden parts
+  while dragging), drag a corner, pinch or scroll to zoom, and Crop with free or fixed shapes
+  (Original, Fill frame, 9:16, 1:1, 4:5, 16:9). Double-click a clip on the preview to crop it.
+- Older projects are moved onto tracks automatically, keeping what sits on top of what.
+
 ## What's new in 1.1.0
 - **Auto captions**: Captions › Generate captions writes captions from what's said, timed to every word
   (OpenAI speech-to-text with your key). Claude can then cut by what's said, too.

@@ -101,7 +101,9 @@ async function mixAudio(t0,t1,sr){const P=S.P;layout();const len=Math.max(1,Math
   const N=Math.max(2,Math.ceil((e-s)*40));const curve=new Float32Array(N);for(let i=0;i<N;i++){const tt=s+(e-s)*i/(N-1);curve[i]=vol*fadeG(c,tt-start,d)*globalG(tt)}g.gain.setValueCurveAtTime(curve,s-t0,e-s);
   src.start(s-t0,c.in+(s-start)*sp,(e-s)*sp);placed++};
  for(const c of P.main)if(!(c.mute||P.trk.mainMute))await place(c,c.start,c.vol);
- for(const a of P.audio)if(!P.trk.audioMute)await place(a,a.start,a.vol);
+ const am=new Set((P.atracks||[]).filter(x=>x.mute).map(x=>x.id)),hid=new Set((P.layers||[]).filter(x=>x.hide).map(x=>x.id));
+ for(const a of P.audio)if(!P.trk.audioMute&&!am.has(a.ly))await place(a,a.start,a.vol);
+ for(const o of P.over)if(o.kind==='video'&&!o.mute&&!hid.has(o.ly))await place({...o,in:o.in||0,out:(o.in||0)+o.dur*(o.speed||1)},o.start,o.vol??1);
  if(!placed)throw new Error('there is no sound to export');
  return oac.startRendering()}
 async function exportMP3(o,st){st(.05,'Mixing audio…');const[t0,t1]=exRange(o);const sr=44100;const ab=await mixAudio(t0,t1,sr);st(.4,'Encoding MP3…');

@@ -64,6 +64,7 @@ full:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2
 search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
 x:'<path d="M18 6 6 18M6 6l12 12"/>',
 down:'<path d="m6 9 6 6 6-6"/>',
+up:'<path d="m18 15-6-6-6 6"/>',
 right:'<path d="m9 18 6-6-6-6"/>',
 left:'<path d="m15 18-6-6 6-6"/>',
 more:'<circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/><circle cx="5" cy="12" r="1.2" fill="currentColor"/>',
@@ -115,7 +116,7 @@ function askText(title,value,okLabel){return new Promise(res=>{const d=openModal
 function confirmBox(title,body,okLabel){return new Promise(res=>{const d=openModal(`<div class="mh"><h2>${esc(title)}</h2></div><p class="hint" style="font-size:15px">${esc(body)}</p><div class="mf"><button class="btn" data-x>Cancel</button><button class="btn pri" id="cfOk">${esc(okLabel||'OK')}</button></div>`,()=>res(false));$('#cfOk').onclick=()=>{modalClose=null;closeModal();res(true)};$$('[data-x]',d).forEach(b=>b.onclick=closeModal)})}
 
 /* ---------- state ---------- */
-const S={busy:0,view:'home',homeTab:'home',query:'',projects:[],P:null,sel:null,t:0,playing:false,loop:false,muted:false,pps:60,padL:0,panel:null,insTab:{},hist:[],fut:[],last:'',bounds:{},fields:{},ai:{log:[],busy:false,ctl:null},trackMode:null,exporting:false,userName:'',saveState:'saved'};
+const S={busy:0,view:'home',homeTab:'home',query:'',projects:[],P:null,sel:null,t:0,playing:false,loop:false,muted:false,pps:60,padL:0,panel:null,insTab:{},hist:[],fut:[],last:'',bounds:{},drawn:[],ghosts:{},crop:null,fields:{},ai:{log:[],busy:false,ctl:null},trackMode:null,exporting:false,userName:'',saveState:'saved'};
 const ADJ0={bri:0,con:0,sat:0,hue:0,tmp:0,blur:0,vig:0,fade:0};
 const TF0={x:0,y:0,s:1,r:0,fit:'fill',fx:false,fy:false};
 const FILTERS={none:{},warm:{tmp:35,sat:10,con:5},cool:{tmp:-35,sat:5},bw:{sat:-100,con:15},vintage:{sat:-30,tmp:22,con:-12,fade:35,vig:30},vivid:{sat:40,con:18,bri:3},cinematic:{con:22,sat:-12,tmp:-8,vig:28,bri:-4},fade:{fade:55,con:-18,sat:-10},moody:{bri:-10,con:20,sat:-35,vig:40,tmp:-10},golden:{tmp:45,sat:18,bri:4,vig:15},noir:{sat:-100,con:40,vig:45,bri:-6}};

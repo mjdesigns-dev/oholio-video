@@ -27,7 +27,7 @@ function wireHome(){
  document.addEventListener('dragenter',e=>{if([...(e.dataTransfer?.types||[])].includes('Files')){dc++;veil.classList.add('on')}});
  document.addEventListener('dragleave',()=>{dc=Math.max(0,dc-1);if(!dc)veil.classList.remove('on')});
  document.addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files'))e.preventDefault()});
- document.addEventListener('drop',e=>{const fs=[...(e.dataTransfer?.files||[])];dc=0;veil.classList.remove('on');if(!fs.length)return;e.preventDefault();if(S.view==='editor'&&S.P)importFiles(fs);else createFromFiles(fs)});
+ document.addEventListener('drop',e=>{const fs=[...(e.dataTransfer?.files||[])];dc=0;veil.classList.remove('on');if(!fs.length)return;e.preventDefault();if(S.view==='editor'&&S.P){const tgt=dropTargetAt(e.clientX,e.clientY);if(!tgt||tgt.kind!=='row'){importFiles(fs);return}(async()=>{const added=await importFiles(fs,{timeline:false})||[];let t=tgt.time,last=null;for(const m of added){const p={type:'media',id:m.id};const pl=planDrop(p,{...tgt,time:t});if(pl){last=execDrop(pl,p,true)||last;t+=m.kind==='image'?4:(m.dur||0)}}commit();if(last)select(last)})()}else createFromFiles(fs)});
  window.addEventListener('hashchange',()=>{const h=(location.hash||'').replace(/^#/,'');if(h.startsWith('p-')){if(!S.P||S.P.id!==h.slice(2))tryHash()}else if(S.P&&!h)closeProject()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.P){if(S.playing&&!S.exporting)pause();saveNow()}});
  window.addEventListener('pagehide',()=>{if(S.P)saveNow()});
@@ -49,5 +49,5 @@ async function boot(){
  FONTS.forEach(f=>loadFont(f));document.fonts&&document.fonts.ready.then(()=>{if(S.view==='editor')requestDraw()});
  await loadLocal();renderHome();initCaps();tryHash();
  setTimeout(()=>{if(!S.P&&!hashTried)tryHash()},4000)}
-if(/[?&]ovdebug/.test(location.search))window.__ov={S,M,A,Cloud,autoReframe,loadFace,pdur,seek,play,pause,settle,syncMedia,drawFrame,grab};
+if(/[?&]ovdebug/.test(location.search))window.__ov={S,M,A,Cloud,autoReframe,loadFace,pdur,seek,play,pause,settle,syncMedia,drawFrame,grab,normTracks,planDrop,execDrop,dropTargetAt,startCrop,endCrop,findAny,commit,select,mainToOver,openPanel,closePanel,exportMP3:typeof exportMP3==='function'?exportMP3:null,mixAudio};
 boot();

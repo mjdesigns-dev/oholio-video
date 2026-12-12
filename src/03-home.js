@@ -77,7 +77,7 @@ function mergeCloud(docs){let ch=false;const tomb=docs.find(d=>d.id===TOMB);if(t
 async function openProject(P,opts){
  opts=opts||{};if(S.P)await closeProject(true);
  for(const k of['main','over','audio'])P[k]=P[k]||[];P.media=P.media||{};P.trk=P.trk||{mainMute:false,audioMute:false,overHide:false};
- S.P=P;S.sel=null;S.t=0;S.hist=[];S.fut=[];S.last=snap();S.ai.log=[];S.insTab={};
+ S.P=P;normTracks(P);S.sel=null;S.t=0;S.hist=[];S.fut=[];S.last=snap();S.ai.log=[];S.insTab={};
  showView('editor');try{history.replaceState(null,'','#p-'+P.id)}catch(e){try{location.hash='p-'+P.id}catch(_){}}
  setupCanvas();buildEditor();
  const ms=Object.values(P.media);

@@ -9,6 +9,7 @@ Do these once, in order. Each step ends with a way to check it worked.
 4b. [Add your OpenAI key for auto captions](#4b-add-your-openai-key-for-auto-captions)
 5. [iPhone and iPad app (TestFlight)](#5-iphone-and-ipad-app-testflight)
 6. [Making changes later](#6-making-changes-later)
+6b. [Editing tips: drag and drop, tracks, crop](#6b-editing-tips-drag-and-drop-tracks-crop)
 7. [If something goes wrong](#7-if-something-goes-wrong)
 
 ---
@@ -200,6 +201,34 @@ Ask me in a Claude chat. I change the code in `mjdesigns-dev/oholio-video` and p
 - the web version updates in about a minute,
 - if I bump the version, Mac and Windows copies show an Update notice after about 15 minutes,
 - the iPhone app rebuilds in Xcode Cloud and TestFlight installs it automatically.
+
+## 6b. Editing tips: drag and drop, tracks, crop
+
+Nothing to set up here — these are how the new editing tools work.
+
+**Drag and drop.** Open a panel on the left (Media, Text, Audio, Effects or Elements). On a computer, press on
+an item and drag it. On a phone, press and hold the item for about half a second until the panel slides away,
+then drag. Drop it:
+- **on the video** to lay it on top right where you let go (a clip becomes picture in picture),
+- **on a track** in the timeline to place it at that time — an orange line shows where it will land,
+- **on "Drop here for a new track"** (under the last track) to give it a track of its own.
+Looks and transitions go **on a clip** in the Video track. Files dragged from your computer onto a track land
+there too. Tapping an item still adds it at the playhead.
+
+**Tracks.** Click **Add track** under the track names (on a phone, the **+**) and pick Overlay track or Audio
+track. Tracks higher in the list show in front. Click a track's icon for Hide/Show, Mute, Move up or down,
+Add a track above, or Delete track. Drag a clip up or down to move it to another track; dragging a clip from
+Video up to an overlay track puts it on top of the main video (B-roll), and dragging it back puts it in the
+main video.
+
+**Move and crop the video.** Click the video in the preview to select it, then drag to move it inside the
+frame — the hidden parts show faintly while you drag, and it snaps to the edges and centre. Drag a white
+corner, scroll, or pinch to zoom it. To crop, click **Crop video** (in Transform on the right, or **Crop** in
+the phone's bottom bar), or double-click the video. Drag the white handles or the box, pick a shape (Free,
+Original, Fill frame, 9:16, 1:1, 4:5, 16:9), then click **Done**. **Remove crop** undoes it.
+
+**Check it worked:** drag a text style onto the video — it appears where you dropped it and gets its own
+track if something else is already showing at that time.
 
 ## 7. If something goes wrong
 
